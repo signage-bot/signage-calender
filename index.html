@@ -306,7 +306,7 @@ function renderWeek(){
       div.style.borderLeftColor = e.textColor;
       // ↓ 帯に出す文字（内容のみ。業者名は月表示と詳細だけに出す）
       div.innerHTML = (SHOW_TIME_IN_EVENT ? `<div class="tm">${minToHM(e.sMin)}～${minToHM(e.eMin)}</div>` : "")
-                    + esc(e.detail);
+                    + esc([e.material, e.car].filter(x => x).join(" ") || e.kubun);   // 材料名＋車両×台数（なければ区分）
       div.addEventListener("click", () => openModal(e));
       col.appendChild(div);
     });
@@ -386,7 +386,7 @@ function renderMonth(){
       div.style.background = e.bgColor;
       div.style.color = e.textColor;
       div.style.borderLeftColor = e.textColor;
-      div.textContent = `${minToHM(e.sMin)}～ ${e.company}`;   // ← 月表示に出す文字（開始時刻＋業者名）
+      div.textContent = `${minToHM(e.sMin)}～${minToHM(e.eMin)} ${e.car || e.detail}`;   // ← 月表示に出す文字（時間帯＋車の大きさ×台数）
       div.addEventListener("click", () => openModal(e));
       cell.appendChild(div);
     });
@@ -430,7 +430,7 @@ function openModal(e){
   $("m-body").innerHTML =
     `日時：${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})　${minToHM(e.sMin)}～${minToHM(e.eMin)}<br>` +
     `現場：${esc(e.site)}　区分：${esc(e.kubun)}<br>` +
-    `内容：${esc(e.detail) || "-"}` + (e.note ? `<br>備考：${esc(e.note)}` : "");
+    `材料：${esc(e.material || e.detail) || "-"}<br>車両：${esc(e.car) || "-"}` + (e.note ? `<br>備考：${esc(e.note)}` : "");
   $("modal").style.display = "flex";
 }
 function closeModal(){ $("modal").style.display = "none"; }

@@ -1,4 +1,36 @@
 <!DOCTYPE html>
+
+<!-- ============================================================
+  【目次】搬入出等予定カレンダー（index.html）
+  このファイルは上から ①CSS → ②HTML → ③JavaScript の順に並んでいます。
+  直したい項目の「探す文字」を Ctrl+F で検索してください。
+
+  ① CSS（見た目）……… <style> ～ </style>
+     ・文字サイズ／見出し・昼休み・今日の色 … 【見た目の設定】
+         （--title-size、--event-size、--head-bg、--lunch-bg、--today-bg など）
+     ・ボタンの色・大きさ ……………………… #toolbar button
+     ・週表示の予定の帯 ………………………… .ev
+     ・月表示のマス／日付の数字 ……………… .m-day ／ .m-num
+     ・詳細ポップアップ …………………………… #modal
+
+  ② HTML（骨組み）……… <body> ～ <script> の手前
+     ・画面タイトル …………………………………… <h1>
+     ・ボタン（◀ 今日 ▶／週 月）……………… <button
+
+  ③ JavaScript（動き）… <script> ～ </script>
+     ・昼休みの時間帯と行の高さ ……………… LUNCH ／ LUNCH_HEIGHT
+     ・土日を表示するか …………………………… SHOW_WEEKEND
+     ・工区の列（高層塔・救助塔 など）……… const AREAS
+     ・自動更新の間隔 ……………………………… REFRESH_MINUTES
+     ・週表示の帯に出す文字 …………………… 帯に出す文字
+     ・月表示の予定に出す文字 ………………… 月表示に出す文字
+     ・詳細ポップアップの項目 ………………… function openModal
+
+  ※「ここから下は仕組みの部分です」より下は、表示する文字を変えるとき以外は触らない。
+  ※現場ごとの色はこのファイルではなく events.json（元はExcel側）から読み込んでいます。
+  ※直す前に、元のファイルをコピーしてバックアップを取ってください。
+============================================================ -->
+
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
@@ -9,13 +41,13 @@
 
 <style>
 /* ============================================================
-  【見た目の設定】ここの数値や色を変えると、画面全体の見え方が変わります
+  【CSS：見た目の設定】ここの数値や色を変えると、画面全体の見え方が変わります
 ============================================================ */
 :root{
   --font: "BIZ UDPGothic","Meiryo","Hiragino Sans",sans-serif; /* 文字の種類 */
   --title-size: 28px;     /* 画面タイトル「搬入出等予定」の文字サイズ */
   --date-size: 20px;      /* 週表示：日付見出し（11/26(木)）の文字サイズ */
-  --area-size: 16px;      /* 週表示：工区見出し（高層塔・救助塔 など）の文字サイズ */
+  --area-size: 16px;      /* 週表示：現場見出し（高層塔・救助塔 など）の文字サイズ */
   --time-size: 16px;      /* 週表示：左端の時刻（8:00 など）の文字サイズ */
   --event-size: 15px;     /* 予定の帯の文字サイズ（週・月共通） */
   --time-col: 64px;       /* 週表示：左端の時刻列の幅 */
@@ -52,50 +84,59 @@ html,body{margin:0;height:100%;font-family:var(--font);background:#f4f6f8;color:
 #week,#month{height:100%;}
 
 /* ============================================================
-  【週表示（タイムライン）のレイアウト】
-  横：日付 × 工区 の列 ／ 縦：時刻（30分きざみ）
+  【週表示（タイムライン）のレイアウトGoogle風】 横：日付 × 工区 の列 ／ 縦：時刻（30分きざみ）
 ============================================================ */
-#week{display:grid;grid-template-rows:auto auto 1fr;border:2px solid var(--line-day);box-sizing:border-box;}
-.cell-head{background:var(--head-bg);color:var(--head-fg);display:flex;align-items:center;justify-content:center;
-  border-left:1px solid #888;border-bottom:1px solid #888;text-align:center;padding:4px 2px;}
-.cell-date{font-size:var(--date-size);font-weight:bold;}   /* 1段目：日付 */
-.cell-area{font-size:var(--area-size);}                     /* 2段目：工区 */
-.cell-corner{font-size:15px;justify-content:flex-start;padding-left:6px;} /* 左上の「日付」「工区」 */
-.sat{color:#9cc3ff;} .sun{color:#ff9c9c;}                   /* 土日の見出しの文字色 */
-.day-start{border-left:3px solid var(--line-day) !important;} /* 日の区切りの太線 */
-
+#week{display:grid;grid-template-rows:auto auto 1fr;border:1px solid #dadce0;border-radius:8px;overflow:hidden;box-sizing:border-box;background:#fff;}
+.cell-head{background:#fff;color:#3c4043;display:flex;align-items:center;justify-content:center;
+  border-left:1px solid #dadce0;border-bottom:1px solid #dadce0;text-align:center;padding:4px 2px;}
+.cell-date{flex-direction:column;gap:2px;line-height:1.1;font-weight:normal;}   /* 1段目：日付 */
+.cell-date .wd{font-size:12px;color:#70757a;}                                   /* 曜日（小） */
+.cell-date .dn{font-size:var(--date-size);width:40px;height:40px;line-height:40px;border-radius:50%;} /* 日付の数字（大） */
+.cell-date.today .wd{color:#1a73e8;}
+.cell-date.today .dn{background:#1a73e8;color:#fff;}                            /* 今日＝青い丸 */
+.cell-area{font-size:var(--area-size);color:#70757a;}                           /* 2段目：工区 */
+.cell-corner{font-size:12px;color:#70757a;justify-content:flex-start;padding-left:6px;} /* 左上の「日付」「現場」 */
+.sat{color:#1a73e8;} .sun{color:#d93025;}                                        /* 土日の文字色 */
+.day-start{border-left:1px solid #9aa0a6 !important;}                            /* 日の区切り（やや濃いグレー） */
 /* 時刻列と、各列の背景（横線） */
-.col{position:relative;display:flex;flex-direction:column;border-left:1px solid #ccc;min-width:0;}
-.slot{flex:1;border-bottom:1px dashed var(--line-half);box-sizing:border-box;}  /* 30分の行（点線） */
-.slot.hour-end{border-bottom:1px solid var(--line-hour);}                       /* 正時の行（実線） */
-.slot.lunch{background:var(--lunch-bg);}                                         /* 昼休み */
-.col.today{background:var(--today-bg);}
-.timecol .slot{font-size:var(--time-size);text-align:right;padding-right:6px;font-weight:bold;
+.col{position:relative;display:flex;flex-direction:column;border-left:1px solid #eeeeee;min-width:0;}
+.slot{flex:1;border-bottom:none;box-sizing:border-box;}                          /* 30分の線は引かない */
+.slot.hour-end{border-bottom:1px solid #dadce0;}                                 /* 1時間ごとの薄い線 */
+.slot.lunch{background:#f1f3f4;}                                                 /* 昼休み（ごく薄いグレー） */
+.col.today{background:transparent;}                                              /* 今日の列は塗らない */
+.timecol .slot{font-size:12px;color:#70757a;text-align:right;padding-right:8px;font-weight:normal;
   display:flex;align-items:flex-start;justify-content:flex-end;}
-
 /* 予定の帯 */
-.ev{position:absolute;box-sizing:border-box;padding:2px 4px;overflow:hidden;cursor:pointer;
-  font-size:var(--event-size);font-weight:bold;line-height:1.25;border-left:5px solid;border-radius:3px;
+.ev{position:absolute;box-sizing:border-box;padding:2px 6px;overflow:hidden;cursor:pointer;
+  font-size:var(--event-size);font-weight:bold;line-height:1.25;border-left:none;border-radius:6px;
   box-shadow:0 0 0 1px #fff;}
 .ev .tm{font-weight:normal;font-size:.85em;}
-/* 現在時刻の赤線 */
-.now{position:absolute;left:0;right:0;border-top:2px solid #e53935;z-index:5;pointer-events:none;}
+/* 現在時刻の赤線＋丸 */
+.now{position:absolute;left:0;right:0;border-top:2px solid #ea4335;z-index:5;pointer-events:none;}
+.now::before{content:"";position:absolute;left:-6px;top:-7px;width:12px;height:12px;border-radius:50%;background:#ea4335;}
 
 /* ============================================================
-  【月表示のレイアウト】横：曜日 ／ 縦：週（4～6段）
+  【月表示のレイアウトGoogle風】横：曜日 ／ 縦：週（4～6段）
 ============================================================ */
-#month{display:grid;border:2px solid var(--line-day);box-sizing:border-box;}
-.m-head{background:var(--head-bg);color:var(--head-fg);text-align:center;font-size:18px;font-weight:bold;
-  padding:4px 0;border-left:1px solid #888;}                          /* 曜日の見出し */
-.m-day{border-left:1px solid #ccc;border-top:1px solid #ccc;padding:2px 3px;overflow:hidden;min-height:0;
+
+#month{display:grid;border:1px solid #dadce0;border-radius:8px;overflow:hidden;box-sizing:border-box;background:#fff;}
+.m-head{background:#fff;color:#70757a;text-align:center;font-size:13px;font-weight:normal;
+  padding:6px 0 2px;border-left:1px solid #dadce0;}                     /* 曜日の見出し */
+.m-head:first-child{border-left:none;}
+.m-day{border-left:1px solid #dadce0;border-top:1px solid #dadce0;padding:2px 4px 4px;overflow:hidden;min-height:0;
   display:flex;flex-direction:column;gap:2px;}                         /* 1日のマス */
-.m-day.other{background:#f3f3f3;color:#aaa;}                           /* 前月・翌月の日 */
-.m-day.today{background:var(--today-bg);}                              /* 今日 */
-.m-num{font-size:17px;font-weight:bold;}                               /* 日付の数字 */
-.m-day.sat .m-num{color:#2468c8;} .m-day.sun .m-num{color:#d33;}        /* 土日の数字の色 */
-.m-ev{font-size:var(--event-size);font-weight:bold;border-left:4px solid;border-radius:3px;padding:0 3px;
+.m-day.other{background:#fff;}                                         /* 前月・翌月の日（マスは白のまま） */
+.m-day.other .m-num{color:#b0b4b8;}                                    /* 前月・翌月の日付の数字は薄く */
+.m-num{align-self:center;font-size:14px;font-weight:normal;color:#3c4043;
+  width:26px;height:26px;line-height:26px;text-align:center;border-radius:50%;margin-bottom:2px;}  /* 日付の数字 */
+.m-day.today .m-num{background:#1a73e8;color:#fff;font-weight:bold;}   /* 今日＝青い丸 */
+.m-day.sat .m-num{color:#2468c8;} .m-day.sun .m-num{color:#d33;}       /* 土日の数字の色 */
+.m-ev{font-size:var(--event-size);font-weight:bold;border-radius:4px;padding:1px 6px;border-left:none;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;}   /* 月表示の予定（1行） */
-.m-more{font-size:14px;color:#555;cursor:pointer;}                     /* 「+他◯件」 */
+.m-ev:hover{filter:brightness(.95);}
+.m-more{font-size:13px;color:#3c4043;padding-left:6px;cursor:pointer;} /* 「+他◯件」 */
+
+
 
 /* ---------- 詳細ポップアップ ---------- */
 #modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);align-items:center;justify-content:center;z-index:999;}
@@ -107,16 +148,16 @@ html,body{margin:0;height:100%;font-family:var(--font);background:#f4f6f8;color:
 
 <body>
 <!-- ============================================================
-  【画面の骨組み】上から：タイトル行 → ボタン行 → 表示エリア
+  【HTML：画面の骨組み】上から：タイトル行 → ボタン行 → 表示エリア
 ============================================================ -->
-<div id="wrap">
+<div id="wrap">		<!-- ← タイトル行 -->
   <div id="top">
     <h1>搬入出等予定</h1>          <!-- ← 画面タイトル -->
     <div id="legend"></div>        <!-- 現場ごとの色見本（自動で作られます） -->
     <div id="updated"></div>       <!-- 最終更新の時刻（自動） -->
   </div>
 
-  <div id="toolbar">
+  <div id="toolbar">		<!-- ← ボタン行 -->
     <button type="button" id="b-prev">◀</button>
     <button type="button" id="b-today">今日</button>
     <button type="button" id="b-next">▶</button>
@@ -127,14 +168,14 @@ html,body{margin:0;height:100%;font-family:var(--font);background:#f4f6f8;color:
     </div>
   </div>
 
-  <div id="view">
+  <div id="view">		<!-- ← 表示エリア -->
     <div id="week"></div>                          <!-- 週表示（タイムライン） -->
     <div id="month" style="display:none"></div>    <!-- 月表示 -->
   </div>
 </div>
 
 <!-- 予定をタップしたときの詳細 -->
-<div id="modal">
+<div id="modal">		<!-- 予定をタップしたときの詳細 -->
   <div class="box" id="m-box">
     <h2 id="m-title"></h2>
     <div id="m-body"></div>
@@ -144,7 +185,7 @@ html,body{margin:0;height:100%;font-family:var(--font);background:#f4f6f8;color:
 
 <script>
 /* ============================================================
-  【動きの設定】ここを書き換えると、表示内容や更新の動きが変わります
+  【JavaScript：動きの設定】ここを書き換えると、表示内容や更新の動きが変わります
 ============================================================ */
 const DATA_URL = "data/events.json";  // 予定データの場所（変更不要）
 const REFRESH_MINUTES = 5;            // 何分ごとにデータを読み直すか
@@ -203,7 +244,7 @@ async function loadData(){
   render();
 }
 
-/* ---------- 予定がどの工区の列に入るか ---------- */
+/* ---------- 予定がどの現場の列に入るか ---------- */
 function areaIndex(site){
   const i = AREAS.findIndex(a => a.sites.includes(site));
   return i >= 0 ? i : AREAS.length;    // 見つからなければ「その他」
@@ -248,7 +289,7 @@ function renderWeek(){
     html += `<div class="cell-head cell-date day-start ${cls}" style="grid-column: span ${areas.length}">${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})</div>`;
   });
 
-  // 2段目：工区
+  // 2段目：現場
   html += `<div class="cell-head cell-corner">工区</div>`;
   days.forEach(() => areas.forEach((a, i) => {
     html += `<div class="cell-head cell-area ${i === 0 ? "day-start" : ""}">${esc(a)}</div>`;

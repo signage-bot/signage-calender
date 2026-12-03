@@ -74,7 +74,7 @@ def main():
     # 現場ごとの色
     sites = {}
     for r in read_table(wb, "tbl_現場"):
-        name = s(r.get("現場名"))
+        name = s(r.get("現場"))
         if name:
             sites[name] = {"text": s(r.get("文字色")) or "#333333",
                            "bg": s(r.get("塗り色")) or "#EEEEEE",

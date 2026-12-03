@@ -3,7 +3,7 @@ Forms_予定表.xlsx → data/events.json 変換スクリプト（GitHub Actions
 
 読み込むもの
   ・tbl_予定（予定シート）… 日付・開始・終了・現場・区分・業者名・内容・備考・状態
-  ・tbl_現場（設定シート）… 現場名ごとの文字色・塗り色・表示順
+  ・tbl_現場（設定シート）… 現場ごとの文字色・塗り色・表示順
   ・tbl_設定（設定シート）… 表示開始・表示終了
 状態が「有効」の行だけ出力します。
 """
@@ -67,6 +67,20 @@ def to_time(v):
 def s(v):
     return "" if v is None else str(v).strip()
 
+def split_detail(r):
+    """材料名と「車の大きさ×台数」を取り出す
+    ・tbl_予定に「材料名」「車両」「台数」列があれば、それを使う
+    ・なければ「内容」を最後の空白で分ける（例：工具搬入　軽トラ×1台）"""
+    material, vehicle, count = s(r.get("材料名")), s(r.get("車両")), s(r.get("台数"))
+    if vehicle or count:
+        if count and count.replace(".", "").isdigit():   # 数字だけなら「台」を付ける
+            count = f"{int(float(count))}台"
+        return material, "×".join(x for x in [vehicle, count] if x)
+    detail = s(r.get("内容")).replace("　", " ")
+    if " " in detail:
+        m, c = detail.rsplit(" ", 1)
+        return m.strip(), c.strip()
+    return detail, ""
 
 def main():
     wb = open_book()
@@ -96,14 +110,18 @@ def main():
         en = to_time(r.get("終了")) or (datetime.combine(d, st) + timedelta(hours=1)).time()
         site, company = s(r.get("現場")), s(r.get("業者名"))
         color = sites.get(site, {"text": "#333333", "bg": "#EEEEEE"})
+        material, car = split_detail(r)
         events.append({
             "start": datetime.combine(d, st).strftime("%Y-%m-%dT%H:%M"),
             "end": datetime.combine(d, en).strftime("%Y-%m-%dT%H:%M"),
             "site": site,
             "kubun": s(r.get("区分")),
             "company": company,
-            "detail": s(r.get("内容")),
+            "material": s(r.get("材料名")),
+            "car": car_text(r.get("車両"), r.get("台数")),
             "note": s(r.get("備考")),
+            "material": material,   # 材料名
+            "car": car,             # 車の大きさ×台数
             "no": s(r.get("管理番号")),
             "textColor": color["text"],
             "bgColor": color["bg"],
@@ -121,6 +139,15 @@ def main():
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
     print(f"{len(events)} 件を書き出しました")
+
+def car_text(car, cnt):
+    """「4t」と「2」→「4t×2台」（どちらかが空なら、ある方だけ）"""
+    if isinstance(cnt, float) and cnt.is_integer():
+        cnt = int(cnt)              # 2.0 → 2
+    car, cnt = s(car), s(cnt)
+    if car and cnt:
+        return f"{car}×{cnt}台"
+    return car or (f"{cnt}台" if cnt else "")
 
 
 if __name__ == "__main__":

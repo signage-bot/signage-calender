@@ -44,7 +44,7 @@
   【CSS：見た目の設定】ここの数値や色を変えると、画面全体の見え方が変わります
 ============================================================ */
 :root{
-  --font: "BIZ UDPGothic","Meiryo","Hiragino Sans",sans-serif; /* 文字の種類 */
+  --font: "Segoe UI","BIZ UDPGothic","Meiryo","Hiragino Sans",sans-serif; /* 文字の種類 */
   --title-size: 28px;     /* 画面タイトル「搬入出等予定」の文字サイズ */
   --date-size: 20px;      /* 週表示：日付見出し（11/26(木)）の文字サイズ */
   --area-size: 16px;      /* 週表示：現場見出し（高層塔・救助塔 など）の文字サイズ */
@@ -62,23 +62,28 @@
 }
 
 /* ---------- 画面全体の枠 ---------- */
-html,body{margin:0;height:100%;font-family:var(--font);background:#f4f6f8;color:#1f1f1f;}
-#wrap{display:flex;flex-direction:column;height:100vh;padding:8px 12px;box-sizing:border-box;gap:6px;}
-
+html,body{margin:0;height:100%;font-family:var(--font);background:#f8f9fa;color:#3c4043;}
+#wrap{display:flex;flex-direction:column;height:100vh;padding:8px 12px;box-sizing:border-box;gap:8px;}
 /* ---------- 上部（タイトル・凡例・最終更新） ---------- */
 #top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
-#top h1{margin:0;font-size:var(--title-size);}
+#top h1{margin:0;font-size:var(--title-size);font-weight:normal;color:#3c4043;}
 #legend{display:flex;gap:8px;flex-wrap:wrap;}
-.chip{padding:3px 12px;border-radius:6px;font-weight:bold;font-size:16px;border:2px solid;}
-#updated{margin-left:auto;font-size:14px;color:#555;}
-
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 12px 3px 8px;border-radius:14px;
+  font-size:14px;color:#3c4043;background:#fff;border:1px solid #dadce0;}
+.chip .dot{width:12px;height:12px;border-radius:50%;box-sizing:border-box;}
+#updated{margin-left:auto;font-size:13px;color:#70757a;}
 /* ---------- 操作ボタンの列（前へ・今日・次へ／週・月） ---------- */
-#toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
-#toolbar button{font-size:20px;padding:6px 18px;border:none;border-radius:6px;background:#2c3e50;color:#fff;cursor:pointer;}
-#toolbar button.on{background:#e67e22;}                 /* 選択中の「週」「月」ボタンの色 */
-#range{font-size:24px;font-weight:bold;margin:0 12px;}  /* 表示中の期間（2026年11月 など） */
-#toolbar .right{margin-left:auto;display:flex;gap:8px;}
-
+#toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+#toolbar button{font-family:inherit;font-size:16px;padding:6px 18px;border:1px solid #dadce0;border-radius:20px;
+  background:#fff;color:#3c4043;cursor:pointer;}
+#toolbar button:hover{background:#f1f3f4;}
+#b-prev,#b-next{border:none !important;background:transparent !important;font-size:16px !important;padding:6px 10px !important;color:#5f6368 !important;}
+#toolbar button.on{background:#e8f0fe;color:#1967d2;border-color:#d2e3fc;font-weight:bold;}  /* 選択中の「週」「月」 */
+#range{font-size:22px;font-weight:normal;margin:0 8px;color:#3c4043;}  /* 表示中の期間 */
+#toolbar .right{margin-left:auto;display:flex;gap:0;}
+#toolbar .right button{border-radius:0;}
+#toolbar .right button:first-child{border-radius:20px 0 0 20px;}
+#toolbar .right button:last-child{border-radius:0 20px 20px 0;border-left:none;}
 /* ---------- 表示エリア ---------- */
 #view{flex:1;min-height:0;background:#fff;border-radius:8px;padding:6px;box-sizing:border-box;}
 #week,#month{height:100%;}
@@ -108,7 +113,7 @@ html,body{margin:0;height:100%;font-family:var(--font);background:#f4f6f8;color:
   display:flex;align-items:flex-start;justify-content:flex-end;}
 /* 予定の帯 */
 .ev{position:absolute;box-sizing:border-box;padding:2px 6px;overflow:hidden;cursor:pointer;
-  font-size:var(--event-size);font-weight:bold;line-height:1.25;border-left:none;border-radius:6px;
+  font-size:var(--event-size);font-weight:bold;line-height:1.25;border-left:4px solid;border-radius:6px;
   box-shadow:0 0 0 1px #fff;}
 .ev .tm{font-weight:normal;font-size:.85em;}
 /* 現在時刻の赤線＋丸 */
@@ -131,7 +136,7 @@ html,body{margin:0;height:100%;font-family:var(--font);background:#f4f6f8;color:
   width:26px;height:26px;line-height:26px;text-align:center;border-radius:50%;margin-bottom:2px;}  /* 日付の数字 */
 .m-day.today .m-num{background:#1a73e8;color:#fff;font-weight:bold;}   /* 今日＝青い丸 */
 .m-day.sat .m-num{color:#2468c8;} .m-day.sun .m-num{color:#d33;}       /* 土日の数字の色 */
-.m-ev{font-size:var(--event-size);font-weight:bold;border-radius:4px;padding:1px 6px;border-left:none;
+.m-ev{font-size:var(--event-size);font-weight:bold;border-radius:4px;padding:1px 6px;border-left:4px solid;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;}   /* 月表示の予定（1行） */
 .m-ev:hover{filter:brightness(.95);}
 .m-more{font-size:13px;color:#3c4043;padding-left:6px;cursor:pointer;} /* 「+他◯件」 */
@@ -236,7 +241,7 @@ async function loadData(){
     }));
     $("updated").textContent = "最終更新：" + (DATA.updated || "-");
     $("legend").innerHTML = (DATA.sites || []).map(s =>
-      `<span class="chip" style="color:${s.text};background:${s.bg};border-color:${s.text}">${esc(s.name)}</span>`).join("");
+      `<span class="chip"><span class="dot" style="background:${s.bg};border:2px solid ${s.text}"></span>${esc(s.name)}</span>`).join("");
   }catch(err){
     console.error(err);
     $("updated").textContent = "データを読み込めませんでした";

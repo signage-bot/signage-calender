@@ -95,7 +95,7 @@ html,body{margin:0;height:100%;font-family:var(--font);background:#f4f6f8;color:
 .cell-date.today .wd{color:#1a73e8;}
 .cell-date.today .dn{background:#1a73e8;color:#fff;}                            /* 今日＝青い丸 */
 .cell-area{font-size:var(--area-size);color:#70757a;}                           /* 2段目：工区 */
-.cell-corner{font-size:12px;color:#70757a;justify-content:flex-start;padding-left:6px;} /* 左上の「日付」「現場」 */
+.cell-corner{font-size:12px;color:#70757a;justify-content:flex-start;padding-left:6px;} /* 左上の「日付」「現場名」 */
 .sat{color:#1a73e8;} .sun{color:#d93025;}                                        /* 土日の文字色 */
 .day-start{border-left:1px solid #9aa0a6 !important;}                            /* 日の区切り（やや濃いグレー） */
 /* 時刻列と、各列の背景（横線） */
@@ -217,7 +217,7 @@ let mode = "week";             // 今の表示（"week" か "month"）
 let baseDate = new Date();     // 基準にしている日
 
 const $ = id => document.getElementById(id);
-const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const toMin = s => { const [h, m] = String(s).split(":").map(Number); return h * 60 + (m || 0); };   // "8:30" → 510
 const minToHM = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;                     // 510 → "8:30"
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -286,9 +286,9 @@ function renderWeek(){
   html += `<div class="cell-head cell-corner">日付</div>`;
   days.forEach(d => {
     const cls = d.getDay() === 6 ? "sat" : d.getDay() === 0 ? "sun" : "";
-    html += `<div class="cell-head cell-date day-start ${cls}" style="grid-column: span ${areas.length}">${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})</div>`;
+    html += `<div class="cell-head cell-date day-start ${cls}${ymd(d) === todayStr ? " today" : ""}" style="grid-column: span ${areas.length}"><span class="wd">${WD[d.getDay()]}</span><span class="dn">${d.getDate()}</span></div>`;
   });
-
+  
   // 2段目：現場
   html += `<div class="cell-head cell-corner">工区</div>`;
   days.forEach(() => areas.forEach((a, i) => {

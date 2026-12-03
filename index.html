@@ -113,7 +113,7 @@ html,body{margin:0;height:100%;font-family:var(--font);background:#f8f9fa;color:
   display:flex;align-items:flex-start;justify-content:flex-end;}
 /* 予定の帯 */
 .ev{position:absolute;box-sizing:border-box;padding:2px 6px;overflow:hidden;cursor:pointer;
-  font-size:var(--event-size);font-weight:bold;line-height:1.25;border-left:4px solid;border-radius:6px;
+  font-size:var(--event-size);font-weight:bold;line-height:1.25;left:none;border-radius:6px;
   box-shadow:0 0 0 1px #fff;}
 .ev .tm{font-weight:normal;font-size:.85em;}
 /* 現在時刻の赤線＋丸 */
@@ -370,7 +370,11 @@ function renderWeek(){
 
   // 期間の表示
   const last = days[days.length - 1];
-  $("range").textContent = `${mon.getFullYear()}年${mon.getMonth()+1}月${mon.getDate()}日 ～ ${last.getMonth()+1}月${last.getDate()}日`;
+  const y1 = mon.getFullYear(), m1 = mon.getMonth() + 1;
+  const y2 = last.getFullYear(), m2 = last.getMonth() + 1;
+  $("range").textContent = (m1 === m2) ? `${y1}年${m1}月`
+    : (y1 === y2) ? `${y1}年${m1}月～${m2}月`
+    : `${y1}年${m1}月～${y2}年${m2}月`;
 }
 
 /* 時間が重なる予定を、横に並べるための計算 */
@@ -432,7 +436,7 @@ function renderMonth(){
       div.style.background = e.bgColor;
       div.style.color = e.textColor;
       div.style.borderLeftColor = e.textColor;
-      div.textContent = `${minToHM(e.sMin)}～${minToHM(e.eMin)} ${e.car || e.detail}`;   // ← 月表示に出す文字（時間帯＋車の大きさ×台数）
+      div.textContent = `${minToHM(e.sMin)}～${minToHM(e.eMin)} ${[e.material, e.car].filter(x => x).join(" ")}`;   // ← 月表示に出す文字（時間＋材料＋車両）
       div.addEventListener("click", () => openModal(e));
       cell.appendChild(div);
     });

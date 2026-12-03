@@ -1,8 +1,27 @@
 {
-  "updated": "2026/12/03 17:11",
+  "updated": "2026/12/03 18:31",
   "slotMin": "08:00:00",
   "slotMax": "17:00:00",
-  "sites": [],
+  "sites": [
+    {
+      "name": "高層塔",
+      "text": "#C00000",
+      "bg": "#FDE9E9",
+      "order": 1
+    },
+    {
+      "name": "救助塔",
+      "text": "#0065B0",
+      "bg": "#EAF3FA",
+      "order": 2
+    },
+    {
+      "name": "風水害",
+      "text": "#007635",
+      "bg": "#ECF5E7",
+      "order": 3
+    }
+  ],
   "events": [
     {
       "start": "2026-10-27T09:00",
@@ -13,8 +32,8 @@
       "detail": "",
       "note": "",
       "no": "C-0001",
-      "textColor": "#333333",
-      "bgColor": "#EEEEEE"
+      "textColor": "#007635",
+      "bgColor": "#ECF5E7"
     },
     {
       "start": "2026-10-28T08:00",
@@ -25,8 +44,8 @@
       "detail": "",
       "note": "",
       "no": "C-0002",
-      "textColor": "#333333",
-      "bgColor": "#EEEEEE"
+      "textColor": "#007635",
+      "bgColor": "#ECF5E7"
     },
     {
       "start": "2026-10-28T14:00",
@@ -37,8 +56,8 @@
       "detail": "",
       "note": "",
       "no": "C-0003",
-      "textColor": "#333333",
-      "bgColor": "#EEEEEE"
+      "textColor": "#007635",
+      "bgColor": "#ECF5E7"
     },
     {
       "start": "2026-11-02T08:00",
@@ -49,8 +68,8 @@
       "detail": "",
       "note": "",
       "no": "A-0001",
-      "textColor": "#333333",
-      "bgColor": "#EEEEEE"
+      "textColor": "#C00000",
+      "bgColor": "#FDE9E9"
     },
     {
       "start": "2026-11-02T08:00",
@@ -61,8 +80,8 @@
       "detail": "",
       "note": "",
       "no": "A-0002",
-      "textColor": "#333333",
-      "bgColor": "#EEEEEE"
+      "textColor": "#C00000",
+      "bgColor": "#FDE9E9"
     },
     {
       "start": "2026-11-05T10:00",
@@ -73,8 +92,8 @@
       "detail": "",
       "note": "",
       "no": "A-0003",
-      "textColor": "#333333",
-      "bgColor": "#EEEEEE"
+      "textColor": "#C00000",
+      "bgColor": "#FDE9E9"
     },
     {
       "start": "2026-11-11T13:00",
@@ -85,8 +104,8 @@
       "detail": "",
       "note": "",
       "no": "A-0004",
-      "textColor": "#333333",
-      "bgColor": "#EEEEEE"
+      "textColor": "#C00000",
+      "bgColor": "#FDE9E9"
     },
     {
       "start": "2026-11-06T08:00",
@@ -97,8 +116,8 @@
       "detail": "",
       "note": "終日",
       "no": "B-0001",
-      "textColor": "#333333",
-      "bgColor": "#EEEEEE"
+      "textColor": "#0065B0",
+      "bgColor": "#EAF3FA"
     },
     {
       "start": "2026-11-12T08:00",
@@ -109,8 +128,8 @@
       "detail": "",
       "note": "午前",
       "no": "A-0005",
-      "textColor": "#333333",
-      "bgColor": "#EEEEEE"
+      "textColor": "#C00000",
+      "bgColor": "#FDE9E9"
     },
     {
       "start": "2026-11-16T08:00",
@@ -121,8 +140,8 @@
       "detail": "",
       "note": "午前",
       "no": "A-0006",
-      "textColor": "#333333",
-      "bgColor": "#EEEEEE"
+      "textColor": "#C00000",
+      "bgColor": "#FDE9E9"
     },
     {
       "start": "2026-11-13T13:00",
@@ -133,8 +152,8 @@
       "detail": "",
       "note": "午後",
       "no": "A-0007",
-      "textColor": "#333333",
-      "bgColor": "#EEEEEE"
+      "textColor": "#C00000",
+      "bgColor": "#FDE9E9"
     },
     {
       "start": "2026-11-16T14:00",
@@ -145,8 +164,8 @@
       "detail": "",
       "note": "",
       "no": "A-0008",
-      "textColor": "#333333",
-      "bgColor": "#EEEEEE"
+      "textColor": "#C00000",
+      "bgColor": "#FDE9E9"
     },
     {
       "start": "2026-11-17T08:00",
@@ -157,8 +176,8 @@
       "detail": "",
       "note": "午前",
       "no": "A-0009",
-      "textColor": "#333333",
-      "bgColor": "#EEEEEE"
+      "textColor": "#C00000",
+      "bgColor": "#FDE9E9"
     },
     {
       "start": "2026-11-19T13:00",
@@ -169,8 +188,8 @@
       "detail": "",
       "note": "午後",
       "no": "C-0004",
-      "textColor": "#333333",
-      "bgColor": "#EEEEEE"
+      "textColor": "#007635",
+      "bgColor": "#ECF5E7"
     },
     {
       "start": "2026-11-19T08:00",
@@ -181,8 +200,8 @@
       "detail": "",
       "note": "午前",
       "no": "A-0010",
-      "textColor": "#333333",
-      "bgColor": "#EEEEEE"
+      "textColor": "#C00000",
+      "bgColor": "#FDE9E9"
     },
     {
       "start": "2026-11-25T08:00",
@@ -193,8 +212,8 @@
       "detail": "",
       "note": "終日",
       "no": "B-0002",
-      "textColor": "#333333",
-      "bgColor": "#EEEEEE"
+      "textColor": "#0065B0",
+      "bgColor": "#EAF3FA"
     },
     {
       "start": "2026-11-25T08:00",
@@ -205,8 +224,8 @@
       "detail": "",
       "note": "午前",
       "no": "A-0011",
-      "textColor": "#333333",
-      "bgColor": "#EEEEEE"
+      "textColor": "#C00000",
+      "bgColor": "#FDE9E9"
     },
     {
       "start": "2026-12-03T08:00",
@@ -217,8 +236,8 @@
       "detail": "",
       "note": "終日",
       "no": "A-0012",
-      "textColor": "#333333",
-      "bgColor": "#EEEEEE"
+      "textColor": "#C00000",
+      "bgColor": "#FDE9E9"
     },
     {
       "start": "2026-12-04T09:00",
@@ -229,8 +248,8 @@
       "detail": "",
       "note": "",
       "no": "B-0003",
-      "textColor": "#333333",
-      "bgColor": "#EEEEEE"
+      "textColor": "#0065B0",
+      "bgColor": "#EAF3FA"
     },
     {
       "start": "2026-12-04T08:00",
@@ -241,8 +260,8 @@
       "detail": "",
       "note": "終日",
       "no": "B-0004",
-      "textColor": "#333333",
-      "bgColor": "#EEEEEE"
+      "textColor": "#0065B0",
+      "bgColor": "#EAF3FA"
     }
   ]
 }

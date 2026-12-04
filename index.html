@@ -68,8 +68,8 @@ html,body{margin:0;height:100%;font-family:var(--font);background:#f8f9fa;color:
 #top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
 #top h1{margin:0;font-size:var(--title-size);font-weight:normal;color:#3c4043;}
 #legend{display:flex;gap:8px;flex-wrap:wrap;}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 12px 3px 8px;border-radius:14px;
-  font-size:14px;color:#3c4043;background:#fff;border:1px solid #dadce0;}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 4px;
+  font-size:14px;color:#3c4043;background:transparent;border:none;}
 .chip .dot{width:12px;height:12px;border-radius:50%;box-sizing:border-box;}
 #updated{margin-left:auto;font-size:13px;color:#70757a;}
 /* ---------- 操作ボタンの列（前へ・今日・次へ／週・月） ---------- */
@@ -77,7 +77,7 @@ html,body{margin:0;height:100%;font-family:var(--font);background:#f8f9fa;color:
 #toolbar button{font-family:inherit;font-size:16px;padding:6px 18px;border:1px solid #dadce0;border-radius:20px;
   background:#fff;color:#3c4043;cursor:pointer;}
 #toolbar button:hover{background:#f1f3f4;}
-#b-prev,#b-next{border:none !important;background:transparent !important;font-size:16px !important;padding:6px 10px !important;color:#5f6368 !important;}
+#b-prev,#b-next{width:36px;height:36px;padding:0 !important;border:1px solid #dadce0 !important;border-radius:50% !important;background:#fff !important;color:#5f6368 !important;font-size:14px !important;display:inline-flex;align-items:center;justify-content:center;}
 #toolbar button.on{background:#e8f0fe;color:#1967d2;border-color:#d2e3fc;font-weight:bold;}  /* 選択中の「週」「月」 */
 #range{font-size:22px;font-weight:normal;margin:0 8px;color:#3c4043;}  /* 表示中の期間 */
 #toolbar .right{margin-left:auto;display:flex;gap:0;}

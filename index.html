@@ -1,157 +1,167 @@
 <!DOCTYPE html>
-
 <!-- ============================================================
   【目次】搬入出等予定カレンダー（index.html）
   このファイルは上から ①CSS → ②HTML → ③JavaScript の順に並んでいます。
   直したい項目の「探す文字」を Ctrl+F で検索してください。
 
   ① CSS（見た目）……… <style> ～ </style>
-     ・文字サイズ／見出し・昼休み・今日の色 … 【見た目の設定】
-         （--title-size、--event-size、--head-bg、--lunch-bg、--today-bg など）
-     ・ボタンの色・大きさ ……………………… #toolbar button
-     ・週表示の予定の帯 ………………………… .ev
-     ・月表示のマス／日付の数字 ……………… .m-day ／ .m-num
-     ・詳細ポップアップ …………………………… #modal
+     ・文字の種類／文字サイズ ………………… 【文字の設定】
+     ・色（線・背景・青・土日・昼休み など）… 【色の設定】
+     ・大きさ（時刻列の幅・丸ボタン など）… 【大きさの設定】
+     ※ふだんは上の3つ（:root の中）だけ触ればOKです。
 
   ② HTML（骨組み）……… <body> ～ <script> の手前
      ・画面タイトル …………………………………… <h1>
-     ・ボタン（◀ 今日 ▶／週 月）……………… <button
+     ・ボタンの並び ………………………………… id="toolbar"
 
   ③ JavaScript（動き）… <script> ～ </script>
-     ・昼休みの時間帯と行の高さ ……………… LUNCH ／ LUNCH_HEIGHT
-     ・土日を表示するか …………………………… SHOW_WEEKEND
-     ・工区の列（高層塔・救助塔 など）……… const AREAS
-     ・自動更新の間隔 ……………………………… REFRESH_MINUTES
-     ・週表示の帯に出す文字 …………………… 帯に出す文字
-     ・月表示の予定に出す文字 ………………… 月表示に出す文字
-     ・詳細ポップアップの項目 ………………… function openModal
+     ・区分ごとの列と表示する文字 …………… 【区分ごとの設定】
+     ・昼休み／土日／自動更新など ………… 【動きの設定】
 
-  ※「ここから下は仕組みの部分です」より下は、表示する文字を変えるとき以外は触らない。
-  ※現場ごとの色はこのファイルではなく events.json（元はExcel側）から読み込んでいます。
+  ※「ここから下は仕組みの部分です」より下は、基本的に触らない。
+  ※現場ごとの色は Excel の tbl_現場（塗り色・文字色）で管理しています。
+  ※区分は URL の末尾に ?kubun=揚重 のように付けると、最初からその区分で開きます。
   ※直す前に、元のファイルをコピーしてバックアップを取ってください。
 ============================================================ -->
-
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>搬入出等予定</title>
 
-<!-- ※外部の部品は使っていません（週表示・月表示とも、このファイルだけで動きます） -->
-
 <style>
 /* ============================================================
-  【CSS：見た目の設定】ここの数値や色を変えると、画面全体の見え方が変わります
+   【CSS：見た目の設定】ふだんはこの :root の中だけ触ればOK
 ============================================================ */
 :root{
+  /* ---------- 【文字の設定】 ---------- */
   --font: "Segoe UI","BIZ UDPGothic","Meiryo","Hiragino Sans",sans-serif; /* 文字の種類 */
-  --title-size: 28px;     /* 画面タイトル「搬入出等予定」の文字サイズ */
-  --date-size: 20px;      /* 週表示：日付見出し（11/26(木)）の文字サイズ */
-  --area-size: 16px;      /* 週表示：現場見出し（高層塔・救助塔 など）の文字サイズ */
-  --time-size: 20px;      /* 週表示：左端の時刻（8:00 など）の文字サイズ */
-  --event-size: 15px;     /* 予定の帯の文字サイズ（週・月共通） */
-  --time-col: 64px;       /* 週表示：左端の時刻列の幅 */
+  --title-size: 28px;   /* 画面タイトル */
+  --range-size: 22px;   /* 期間の表示（2026年12月） */
+  --button-size: 16px;  /* ボタンの文字 */
+  --legend-size: 14px;  /* 凡例（現場名） */
+  --small-size: 13px;   /* 最終更新・曜日・時刻などの小さい文字 */
+  --date-size: 20px;    /* 週表示：日付の数字 */
+  --area-size: 16px;    /* 週表示：工区の見出し */
+  --event-size: 15px;   /* 予定の文字（週・月共通） */
+  --modal-size: 22px;   /* 詳細ポップアップの文字 */
 
-  --head-bg: #404040;     /* 見出し（日付・工区・曜日）の背景色 */
-  --head-fg: #ffffff;     /* 見出しの文字色 */
-  --line-hour: #777777;   /* 正時（8:00, 9:00…）の横線の色（実線） */
-  --line-half: #bbbbbb;   /* 30分の横線の色（点線） */
-  --line-day: #404040;    /* 日と日の区切り線の色（太線） */
-  --lunch-bg: #d9d9d9;    /* 昼休みの塗り色 */
-  --today-bg: #fff8d6;    /* 今日の塗り色 */
+  /* ---------- 【色の設定】 ---------- */
+  --c-page:   #f8f9fa;  /* 画面の背景 */
+  --c-base:   #ffffff;  /* カレンダー・ボタンの背景 */
+  --c-text:   #3c4043;  /* 基本の文字 */
+  --c-sub:    #70757a;  /* 薄い文字（曜日・時刻・最終更新） */
+  --c-faint:  #b0b4b8;  /* さらに薄い文字（前月・翌月の日付） */
+  --c-line:   #dadce0;  /* 線・枠 */
+  --c-line-soft: #eeeeee; /* 列の区切り（ごく薄い） */
+  --c-line-day:  #9aa0a6; /* 日の区切り（少し濃い） */
+  --c-hover:  #f1f3f4;  /* ボタンにマウスを乗せたとき */
+  --c-accent: #1a73e8;  /* 青（今日の丸・選択中の文字） */
+  --c-accent-soft: #e8f0fe; /* 選択中ボタンの背景 */
+  --c-lunch:  #f1f3f4;  /* 昼休みの塗り */
+  --c-now:    #ea4335;  /* 現在時刻の線 */
+  --c-sat:    #1a73e8;  /* 土曜の文字 */
+  --c-sun:    #d93025;  /* 日曜の文字 */
+
+  /* ---------- 【大きさの設定】 ---------- */
+  --time-col: 64px;      /* 週表示：左端の時刻列の幅 */
+  --circle-btn: 36px;    /* ◀ ▶ ボタンの丸の大きさ */
+  --radius: 8px;         /* カレンダーの角の丸み */
+  --week-bar: 0px;       /* 週表示：予定の左の線の太さ（0でなし） */
+  --month-bar: 0px;      /* 月表示：予定の左の線の太さ（0でなし、4pxで線あり） */
 }
 
-/* ---------- 画面全体の枠 ---------- */
-html,body{margin:0;height:100%;font-family:var(--font);background:#f8f9fa;color:#3c4043;}
+/* ---------- 画面全体 ---------- */
+html,body{margin:0;height:100%;font-family:var(--font);background:var(--c-page);color:var(--c-text);}
 #wrap{display:flex;flex-direction:column;height:100vh;padding:8px 12px;box-sizing:border-box;gap:8px;}
 
-/* ---------- 上部（タイトル・凡例・最終更新） ---------- */
+/* ---------- 1段目：タイトル・凡例・最終更新 ---------- */
 #top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
-#top h1{margin:0;font-size:var(--title-size);font-weight:normal;color:#3c4043;}
+#top h1{margin:0;font-size:var(--title-size);font-weight:normal;}
 #legend{display:flex;gap:8px;flex-wrap:wrap;}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 4px;
-  font-size:14px;color:#3c4043;background:transparent;border:none;}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 4px;font-size:var(--legend-size);}
 .chip .dot{width:12px;height:12px;border-radius:50%;box-sizing:border-box;}
-#updated{margin-left:auto;font-size:14px;color:#70757a;}
+#updated{margin-left:auto;font-size:var(--small-size);color:var(--c-sub);}
 
-/* ---------- 操作ボタンの列（前へ・今日・次へ／週・月） ---------- */
+/* ---------- 2段目：ボタン ---------- */
 #toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
-#toolbar button{font-family:inherit;font-size:16px;padding:6px 18px;border:1px solid #dadce0;border-radius:20px;
-  background:#fff;color:#3c4043;cursor:pointer;}
-#toolbar button:hover{background:#f1f3f4;}
-#b-prev,#b-next{width:36px;height:36px;padding:0 !important;border:1px solid #dadce0 !important;border-radius:50% !important;background:#fff !important;color:#5f6368 !important;font-size:14px !important;display:inline-flex;align-items:center;justify-content:center;}
-#toolbar button.on{background:#e8f0fe;color:#1967d2;border-color:#d2e3fc;font-weight:bold;}  /* 選択中の「週」「月」 */
-#range{font-size:22px;font-weight:normal;margin:0 8px;color:#3c4043;}  /* 表示中の期間 */
-#toolbar .right{margin-left:auto;display:flex;gap:0;}
-#toolbar .right button{border-radius:0;}
-#toolbar .right button:first-child{border-radius:20px 0 0 20px;}
-#toolbar .right button:last-child{border-radius:0 20px 20px 0;border-left:none;}
+#toolbar button{font-family:inherit;font-size:var(--button-size);padding:6px 18px;cursor:pointer;
+  border:1px solid var(--c-line);border-radius:20px;background:var(--c-base);color:var(--c-text);}
+#toolbar button:hover{background:var(--c-hover);}
+#toolbar button.circle{width:var(--circle-btn);height:var(--circle-btn);padding:0;border-radius:50%;
+  color:var(--c-sub);font-size:14px;display:inline-flex;align-items:center;justify-content:center;}
+#range{font-size:var(--range-size);margin:0 8px;}
+#toolbar .right{margin-left:auto;display:flex;gap:12px;flex-wrap:wrap;}
+/* つながったボタン（区分／週・月） */
+.seg{display:flex;}
+.seg button{border-radius:0 !important;}
+.seg button + button{border-left:none !important;}
+.seg button:first-child{border-radius:20px 0 0 20px !important;}
+.seg button:last-child{border-radius:0 20px 20px 0 !important;}
+.seg button.on{background:var(--c-accent-soft) !important;color:var(--c-accent);font-weight:bold;}
+
 /* ---------- 表示エリア ---------- */
-#view{flex:1;min-height:0;background:#fff;border-radius:8px;padding:6px;box-sizing:border-box;}
-#week,#month{height:100%;}
+#view{flex:1;min-height:0;}
+#week,#month{height:100%;border:1px solid var(--c-line);border-radius:var(--radius);
+  overflow:hidden;box-sizing:border-box;background:var(--c-base);}
 
 /* ============================================================
-  【週表示（タイムライン）のレイアウトGoogle風】 横：日付 × 工区 の列 ／ 縦：時刻（30分きざみ）
+   【週表示】横：日付 × 工区 ／ 縦：時刻
 ============================================================ */
-#week{display:grid;grid-template-rows:auto auto 1fr;border:1px solid #dadce0;border-radius:8px;overflow:hidden;box-sizing:border-box;background:#fff;}
-.cell-head{background:#fff;color:#3c4043;display:flex;align-items:center;justify-content:center;
-  border-left:1px solid #dadce0;border-bottom:1px solid #dadce0;text-align:center;padding:4px 2px;}
-.cell-date{flex-direction:column;gap:2px;line-height:1.1;font-weight:normal;}   /* 1段目：日付 */
-.cell-date .wd{font-size:12px;color:#70757a;}                                   /* 曜日（小） */
-.cell-date .dn{font-size:var(--date-size);width:40px;height:40px;line-height:40px;border-radius:50%;} /* 日付の数字（大） */
-.cell-date.today .wd{color:#1a73e8;}
-.cell-date.today .dn{background:#1a73e8;color:#fff;}                            /* 今日＝青い丸 */
-.cell-area{font-size:var(--area-size);color:#70757a;}                           /* 2段目：工区 */
-.cell-corner{font-size:12px;color:#70757a;justify-content:flex-start;padding-left:6px;} /* 左上の「日付」「現場名」 */
-.sat{color:#1a73e8;} .sun{color:#d93025;}                                        /* 土日の文字色 */
-.day-start{border-left:1px solid #9aa0a6 !important;}                            /* 日の区切り（やや濃いグレー） */
+#week{display:grid;grid-template-rows:auto auto 1fr;}
+.cell-head{display:flex;align-items:center;justify-content:center;text-align:center;padding:4px 2px;
+  border-left:1px solid var(--c-line);border-bottom:1px solid var(--c-line);}
+.cell-date{flex-direction:column;gap:2px;line-height:1.1;}
+.cell-date .wd{font-size:var(--small-size);color:var(--c-sub);}
+.cell-date .dn{font-size:var(--date-size);width:40px;height:40px;line-height:40px;border-radius:50%;}
+.cell-date.today .wd{color:var(--c-accent);}
+.cell-date.today .dn{background:var(--c-accent);color:#fff;}
+.cell-area{font-size:var(--area-size);color:var(--c-sub);}
+.cell-corner{font-size:var(--small-size);color:var(--c-sub);justify-content:flex-start;padding-left:6px;}
+.sat{color:var(--c-sat);} .sun{color:var(--c-sun);}
+.day-start{border-left:1px solid var(--c-line-day) !important;}
 
-/* 時刻列と、各列の背景（横線） */
-.col{position:relative;display:flex;flex-direction:column;border-left:1px solid #eeeeee;min-width:0;}
-.slot{flex:1;border-bottom:none;box-sizing:border-box;}                          /* 30分の線は引かない */
-.slot.hour-end{border-bottom:1px solid #dadce0;}                                 /* 1時間ごとの薄い線 */
-.slot.lunch{background:#f1f3f4;}                                                 /* 昼休み（ごく薄いグレー） */
-.col.today{background:transparent;}                                              /* 今日の列は塗らない */
-.timecol .slot{font-size:12px;color:#70757a;text-align:right;padding-right:8px;font-weight:normal;
+.col{position:relative;display:flex;flex-direction:column;border-left:1px solid var(--c-line-soft);min-width:0;}
+.slot{flex:1;box-sizing:border-box;}
+.slot.hour-end{border-bottom:1px solid var(--c-line);}
+.slot.lunch{background:var(--c-lunch);}
+.timecol .slot{font-size:var(--small-size);color:var(--c-sub);padding-right:8px;
   display:flex;align-items:flex-start;justify-content:flex-end;}
 
-  /* 予定の帯 */
 .ev{position:absolute;box-sizing:border-box;padding:2px 6px;overflow:hidden;cursor:pointer;
-  font-size:var(--event-size);font-weight:bold;line-height:1.25;left:none;border-radius:6px;
-  box-shadow:0 0 0 1px #fff;}
+  font-size:var(--event-size);font-weight:bold;line-height:1.25;border-radius:6px;
+  border-left:var(--week-bar) solid;box-shadow:0 0 0 1px var(--c-base);}
 .ev .tm{font-weight:normal;font-size:.85em;}
-/* 現在時刻の赤線＋丸 */
-.now{position:absolute;left:0;right:0;border-top:2px solid #ea4335;z-index:5;pointer-events:none;}
-.now::before{content:"";position:absolute;left:-6px;top:-7px;width:12px;height:12px;border-radius:50%;background:#ea4335;}
+.now{position:absolute;left:0;right:0;border-top:2px solid var(--c-now);z-index:5;pointer-events:none;}
+.now::before{content:"";position:absolute;left:-6px;top:-7px;width:12px;height:12px;border-radius:50%;background:var(--c-now);}
 
 /* ============================================================
-  【月表示のレイアウトGoogle風】横：曜日 ／ 縦：週（4～6段）
+   【月表示】横：曜日 ／ 縦：週
 ============================================================ */
-
-#month{display:grid;border:1px solid #dadce0;border-radius:8px;overflow:hidden;box-sizing:border-box;background:#fff;}
-.m-head{background:#fff;color:#70757a;text-align:center;font-size:13px;font-weight:normal;
-  padding:6px 0 2px;border-left:1px solid #dadce0;}                     /* 曜日の見出し */
+#month{display:grid;}
+.m-head{text-align:center;font-size:var(--small-size);color:var(--c-sub);padding:6px 0 2px;border-left:1px solid var(--c-line);}
 .m-head:first-child{border-left:none;}
-.m-day{border-left:1px solid #dadce0;border-top:1px solid #dadce0;padding:2px 4px 4px;overflow:hidden;min-height:0;
-  display:flex;flex-direction:column;gap:2px;}                         /* 1日のマス */
-.m-day.other{background:#fff;}                                         /* 前月・翌月の日（マスは白のまま） */
-.m-day.other .m-num{color:#b0b4b8;}                                    /* 前月・翌月の日付の数字は薄く */
-.m-num{align-self:center;font-size:14px;font-weight:normal;color:#3c4043;
-  width:26px;height:26px;line-height:26px;text-align:center;border-radius:50%;margin-bottom:2px;}  /* 日付の数字 */
-.m-day.today .m-num{background:#1a73e8;color:#fff;font-weight:bold;}   /* 今日＝青い丸 */
-.m-day.sat .m-num{color:#2468c8;} .m-day.sun .m-num{color:#d33;}       /* 土日の数字の色 */
-.m-ev{font-size:var(--event-size);font-weight:bold;border-radius:4px;padding:1px 6px;border-left:4px solid;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;}   /* 月表示の予定（1行） */
+.m-day{border-left:1px solid var(--c-line);border-top:1px solid var(--c-line);padding:2px 4px 4px;
+  overflow:hidden;min-height:0;display:flex;flex-direction:column;gap:2px;}
+.m-num{align-self:center;font-size:14px;width:26px;height:26px;line-height:26px;text-align:center;border-radius:50%;margin-bottom:2px;}
+.m-day.other .m-num{color:var(--c-faint);}
+.m-day.sat .m-num{color:var(--c-sat);} .m-day.sun .m-num{color:var(--c-sun);}
+.m-day.today .m-num{background:var(--c-accent);color:#fff;font-weight:bold;}
+.m-ev{font-size:var(--event-size);font-weight:bold;border-radius:4px;padding:1px 6px;border-left:var(--month-bar) solid;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;}
 .m-ev:hover{filter:brightness(.95);}
-.m-more{font-size:13px;color:#3c4043;padding-left:6px;cursor:pointer;} /* 「+他◯件」 */
+.m-more{font-size:var(--small-size);padding-left:6px;cursor:pointer;}
 
-
-
-/* ---------- 詳細ポップアップ ---------- */
+/* ============================================================
+   【詳細ポップアップ】
+============================================================ */
 #modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);align-items:center;justify-content:center;z-index:999;}
-#modal .box{background:#fff;border-radius:12px;padding:24px 32px;min-width:min(460px,90vw);font-size:22px;line-height:1.8;border-top:10px solid #999;}
-#modal h2{margin:0 0 8px;font-size:26px;}
-#modal button{margin-top:12px;font-size:22px;padding:10px 30px;}
+#modal .box{background:var(--c-base);border-radius:12px;padding:24px 32px;min-width:min(460px,90vw);
+  font-size:var(--modal-size);line-height:1.8;border-top:10px solid var(--c-line-day);}
+#modal h2{margin:0 0 8px;font-size:calc(var(--modal-size) + 4px);}
+#modal button{margin-top:12px;font-family:inherit;font-size:var(--modal-size);padding:8px 30px;cursor:pointer;
+  border:1px solid var(--c-line);border-radius:24px;background:var(--c-base);color:var(--c-text);}
+#modal button:hover{background:var(--c-hover);}
 </style>
 </head>
 
@@ -159,32 +169,34 @@ html,body{margin:0;height:100%;font-family:var(--font);background:#f8f9fa;color:
 <!-- ============================================================
   【HTML：画面の骨組み】上から：タイトル行 → ボタン行 → 表示エリア
 ============================================================ -->
-<div id="wrap">		<!-- ← タイトル行 -->
-  <div id="top">
-    <h1>搬入出等予定</h1>          <!-- ← 画面タイトル -->
-    <div id="legend"></div>        <!-- 現場ごとの色見本（自動で作られます） -->
-    <div id="updated"></div>       <!-- 最終更新の時刻（自動） -->
+<div id="wrap">
+  <div id="top">                                  <!-- 1段目 -->
+    <h1>搬入出等予定</h1>                          <!-- 画面タイトル -->
+    <div id="legend"></div>                        <!-- 凡例（自動） -->
+    <div id="updated"></div>                       <!-- 最終更新（自動） -->
   </div>
 
-  <div id="toolbar">		<!-- ← ボタン行 -->
-    <button type="button" id="b-prev">◀</button>
+  <div id="toolbar">                              <!-- 2段目 -->
+    <button type="button" id="b-prev" class="circle" aria-label="前へ">◀</button>
     <button type="button" id="b-today">今日</button>
-    <button type="button" id="b-next">▶</button>
-    <span id="range"></span>
+    <button type="button" id="b-next" class="circle" aria-label="次へ">▶</button>
+    <span id="range"></span>                       <!-- 期間（自動） -->
     <div class="right">
-      <button type="button" id="b-week">週</button>
-      <button type="button" id="b-month">月</button>
+      <div class="seg" id="kubun-btns"></div>      <!-- 区分ボタン（自動） -->
+      <div class="seg">
+        <button type="button" id="b-week">週</button>
+        <button type="button" id="b-month">月</button>
+      </div>
     </div>
   </div>
 
-  <div id="view">		<!-- ← 表示エリア -->
-    <div id="week"></div>                          <!-- 週表示（タイムライン） -->
-    <div id="month" style="display:none"></div>    <!-- 月表示 -->
+  <div id="view">                                 <!-- 表示エリア -->
+    <div id="week"></div>
+    <div id="month" style="display:none"></div>
   </div>
 </div>
 
-<!-- 予定をタップしたときの詳細 -->
-<div id="modal">		<!-- 予定をタップしたときの詳細 -->
+<div id="modal">                                  <!-- 予定をタップしたときの詳細 -->
   <div class="box" id="m-box">
     <h2 id="m-title"></h2>
     <div id="m-body"></div>
@@ -194,43 +206,75 @@ html,body{margin:0;height:100%;font-family:var(--font);background:#f8f9fa;color:
 
 <script>
 /* ============================================================
-  【JavaScript：動きの設定】ここを書き換えると、表示内容や更新の動きが変わります
+   【区分ごとの設定】
+   areas … 週表示の1日あたりの列（name＝見出し、sites＝入れる現場名）
+   week  … 週表示の帯に出す項目
+   month … 月表示に出す項目（時間の後ろに付きます）
+   modal … 詳細ポップアップに出す項目（業者・日時・現場・備考は共通で表示）
+   項目名：company＝業者名、material＝材料名、car＝車両×台数
+   ※区分名は Excel の「区分」列と同じ文字にしてください。ボタンはこの順に並びます。
+============================================================ */
+const THREE_SITES = [
+  { name: "高層塔", sites: ["高層塔"] },
+  { name: "救助塔", sites: ["救助塔"] },
+  { name: "風水害", sites: ["風水害"] },
+];
+const KUBUN = {
+  "搬入出": {
+    areas: [
+      { name: "高層塔・救助塔", sites: ["高層塔", "救助塔"] },
+      { name: "風水害",         sites: ["風水害"] },
+    ],
+    week:  ["material", "car"],
+    month: ["material", "car"],
+    modal: ["material", "car"],
+  },
+  "揚重": { areas: THREE_SITES, week: ["company"], month: ["company"], modal: [] },
+  "LSEV": { areas: THREE_SITES, week: ["company"], month: ["company"], modal: [] },
+};
+const LABELS = { company: "業者", material: "材料", car: "車両" };  // 詳細ポップアップの見出し
+
+/* ============================================================
+   【動きの設定】
 ============================================================ */
 const DATA_URL = "data/events.json";  // 予定データの場所（変更不要）
 const REFRESH_MINUTES = 5;            // 何分ごとにデータを読み直すか
 const PAGE_RELOAD_HOURS = 6;          // 何時間ごとに画面ごと再読み込みするか（固まり防止）
-const BACK_TO_TODAY_MIN = 3;          // 何分触らなければ「今週の週表示」に戻すか
-const SHOW_WEEKEND = false;           // 土日も表示するなら true（週・月共通）
-
-const SLOT_MINUTES = 30;              // 週表示の1行あたりの分数（30分きざみ）
-const LUNCH = ["12:00", "13:00"];     // 昼休みとしてグレーにする時間帯（不要なら [] にする）
-const LUNCH_HEIGHT = 30;              // 昼休みの行の高さ（30なら30分ぶん、60なら縮めない）
-const SHOW_TIME_IN_EVENT = false;     // 週表示の帯の中に「8:00～12:00」も出すなら true
+const BACK_TO_TODAY_MIN = 3;          // 何分触らなければ最初の表示（今週・週表示）に戻すか
+const SHOW_WEEKEND = false;           // 土日も表示するなら true
+const SLOT_MINUTES = 30;              // 週表示の1行あたりの分数
+const LUNCH = ["12:00", "13:00"];     // 昼休みの時間帯（不要なら []）
+const LUNCH_HEIGHT = 30;              // 昼休みの行の高さ（30なら30分ぶん）
+const SHOW_TIME_IN_EVENT = false;     // 週表示の帯に時間も出すなら true
 const MONTH_MAX = 4;                  // 月表示：1日に出す件数（超えたら「+他◯件」）
 
-/* 【工区の列の設定】（週表示）
-   name  … 見出しに出す名前
-   sites … その列に入れる現場名（Excelの「現場」列と同じ文字にする）
-   ここにない現場の予定は、自動で「その他」列に入ります */
-const AREAS = [
-  { name: "高層塔・救助塔", sites: ["高層塔", "救助塔"] },
-  { name: "風水害",         sites: ["風水害"] },
-];
-
 /* ============================================================
-  ここから下は仕組みの部分です（基本的に触らなくてOK）
+   ここから下は仕組みの部分です（基本的に触らなくてOK）
 ============================================================ */
-let EVENTS = [];               // 読み込んだ予定
-let DATA = {};                 // 読み込んだデータ全体（表示時間など）
-let mode = "week";             // 今の表示（"week" か "month"）
-let baseDate = new Date();     // 基準にしている日
+const KUBUN_NAMES = Object.keys(KUBUN);
+const urlKubun = new URLSearchParams(location.search).get("kubun");
+const START_KUBUN = KUBUN_NAMES.includes(urlKubun) ? urlKubun : KUBUN_NAMES[0];
+
+let EVENTS = [];
+let DATA = {};
+let mode = "week";
+let kubun = START_KUBUN;
+let baseDate = new Date();
 
 const $ = id => document.getElementById(id);
 const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const toMin = s => { const [h, m] = String(s).split(":").map(Number); return h * 60 + (m || 0); };   // "8:30" → 510
-const minToHM = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;                     // 510 → "8:30"
+const toMin = s => { const [h, m] = String(s).split(":").map(Number); return h * 60 + (m || 0); };
+const minToHM = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const WD = ["日","月","火","水","木","金","土"];
+const conf = () => KUBUN[kubun];
+const pick = (e, keys) => keys.map(k => e[k]).filter(x => x).join(" ");   // 指定の項目をつなげる
+const shown = () => EVENTS.filter(e => e.kubun === kubun);                  // 選択中の区分の予定だけ
+
+/* ---------- 区分ボタンを作る ---------- */
+$("kubun-btns").innerHTML = KUBUN_NAMES.map(k => `<button type="button" data-kubun="${esc(k)}">${esc(k)}</button>`).join("");
+$("kubun-btns").querySelectorAll("button").forEach(b =>
+  b.addEventListener("click", () => { kubun = b.dataset.kubun; render(); }));
 
 /* ---------- データの読み込み ---------- */
 async function loadData(){
@@ -239,13 +283,13 @@ async function loadData(){
     DATA = await res.json();
     EVENTS = (DATA.events || []).map(e => ({
       ...e,
-      date: e.start.slice(0, 10),         // "2026-11-26"
-      sMin: toMin(e.start.slice(11, 16)), // 開始（分）
-      eMin: toMin(e.end.slice(11, 16)),   // 終了（分）
+      date: e.start.slice(0, 10),
+      sMin: toMin(e.start.slice(11, 16)),
+      eMin: toMin(e.end.slice(11, 16)),
     }));
     $("updated").textContent = "最終更新：" + (DATA.updated || "-");
     $("legend").innerHTML = (DATA.sites || []).map(s =>
-      `<span class="chip"><span class="dot" style="background:${s.bg};border:2px solid ${s.text}"></span>${esc(s.name)}</span>`).join("");
+      `<span class="chip"><span class="dot" style="background:${esc(s.bg)};border:2px solid ${esc(s.text)}"></span>${esc(s.name)}</span>`).join("");
   }catch(err){
     console.error(err);
     $("updated").textContent = "データを読み込めませんでした";
@@ -253,27 +297,28 @@ async function loadData(){
   render();
 }
 
-/* ---------- 予定がどの現場の列に入るか ---------- */
+/* ---------- 予定がどの列に入るか ---------- */
 function areaIndex(site){
-  const i = AREAS.findIndex(a => a.sites.includes(site));
-  return i >= 0 ? i : AREAS.length;    // 見つからなければ「その他」
+  const areas = conf().areas;
+  const i = areas.findIndex(a => a.sites.includes(site));
+  return i >= 0 ? i : areas.length;   // 見つからなければ「その他」
 }
 
-/* ---------- 週表示（タイムライン）を描く ---------- */
+/* ---------- 週表示 ---------- */
 function renderWeek(){
-  // 表示する時間帯（Excelの「表示開始」「表示終了」。なければ 8:00～17:00）
+  const list = shown();
   const tMin = toMin((DATA.slotMin || "08:00").slice(0, 5));
   const tMax = toMin((DATA.slotMax || "17:00").slice(0, 5));
 
-  // 【昼休みを縮めて表示するための計算】
-  const lS = LUNCH.length === 2 ? toMin(LUNCH[0]) : -1;   // 昼休みの開始（分）
-  const lE = LUNCH.length === 2 ? toMin(LUNCH[1]) : -1;   // 昼休みの終了（分）
-  const lRate = lE > lS ? LUNCH_HEIGHT / (lE - lS) : 1;   // 縮める割合（60分を30分の高さ → 0.5）
-  const w = x => {                                        // 表示開始からの「見た目上の分数」
+  // 昼休みを縮めて表示するための計算
+  const lS = LUNCH.length === 2 ? toMin(LUNCH[0]) : -1;
+  const lE = LUNCH.length === 2 ? toMin(LUNCH[1]) : -1;
+  const lRate = lE > lS ? LUNCH_HEIGHT / (lE - lS) : 1;
+  const w = x => {
     const inLunch = Math.max(0, Math.min(x, lE) - Math.max(tMin, lS));
     return (x - tMin) - inLunch + inLunch * lRate;
   };
-  const pos = x => w(x) / w(tMax) * 100;                  // 画面上の位置（上から何％か）
+  const pos = x => w(x) / w(tMax) * 100;
 
   // 表示する日（月曜はじまり）
   const mon = new Date(baseDate); mon.setHours(0,0,0,0);
@@ -281,86 +326,73 @@ function renderWeek(){
   const days = [];
   for (let i = 0; i < (SHOW_WEEKEND ? 7 : 5); i++){ const d = new Date(mon); d.setDate(mon.getDate() + i); days.push(d); }
 
-  // 「その他」列が必要か
-  const areas = AREAS.map(a => a.name);
-  if (EVENTS.some(e => areaIndex(e.site) === AREAS.length)) areas.push("その他");
+  const areas = conf().areas.map(a => a.name);
+  if (list.some(e => areaIndex(e.site) === conf().areas.length)) areas.push("その他");
 
-  const nCols = days.length * areas.length;
   const wk = $("week");
-  wk.style.gridTemplateColumns = `var(--time-col) repeat(${nCols}, minmax(0, 1fr))`;
+  wk.style.gridTemplateColumns = `var(--time-col) repeat(${days.length * areas.length}, minmax(0, 1fr))`;
   const todayStr = ymd(new Date());
   let html = "";
 
   // 1段目：日付
   html += `<div class="cell-head cell-corner">日付</div>`;
   days.forEach(d => {
-    const cls = d.getDay() === 6 ? "sat" : d.getDay() === 0 ? "sun" : "";
-    html += `<div class="cell-head cell-date day-start ${cls}${ymd(d) === todayStr ? " today" : ""}" style="grid-column: span ${areas.length}"><span class="wd">${WD[d.getDay()]}</span><span class="dn">${d.getDate()}</span></div>`;
+    const cls = (d.getDay() === 6 ? " sat" : d.getDay() === 0 ? " sun" : "") + (ymd(d) === todayStr ? " today" : "");
+    html += `<div class="cell-head cell-date day-start${cls}" style="grid-column: span ${areas.length}"><span class="wd">${WD[d.getDay()]}</span><span class="dn">${d.getDate()}</span></div>`;
   });
-  
-  // 2段目：現場
+
+  // 2段目：工区
   html += `<div class="cell-head cell-corner">工区</div>`;
   days.forEach(() => areas.forEach((a, i) => {
-    html += `<div class="cell-head cell-area ${i === 0 ? "day-start" : ""}">${esc(a)}</div>`;
+    html += `<div class="cell-head cell-area${i === 0 ? " day-start" : ""}">${esc(a)}</div>`;
   }));
 
-  // 背景の行（30分ごと。昼休みは1行にまとめて低くする）
-  const slotRows = (withLabel) => {
-    let s = "";
-    let m = tMin;
+  // 背景の行
+  const slotRows = withLabel => {
+    let s = "", m = tMin;
     while (m < tMax){
-      let next = Math.min(m + SLOT_MINUTES, tMax);
-      let lunch = "";
-      if (m === lS){                                       // 昼休みの開始なら、終了までを1行にする
-        next = lE;
-        lunch = withLabel ? "" : " lunch";
-      }
+      let next = Math.min(m + SLOT_MINUTES, tMax), lunch = "";
+      if (m === lS){ next = lE; lunch = withLabel ? "" : " lunch"; }
       const hourEnd = next % 60 === 0 ? " hour-end" : "";
       const label = withLabel && m % 60 === 0 ? minToHM(m) : "";
-      const grow = (w(next) - w(m)) / SLOT_MINUTES;        // 行の高さ（30分の行＝1）
-      s += `<div class="slot${hourEnd}${lunch}" style="flex:${grow}">${label}</div>`;
+      s += `<div class="slot${hourEnd}${lunch}" style="flex:${(w(next) - w(m)) / SLOT_MINUTES}">${label}</div>`;
       m = next;
     }
     return s;
   };
 
-  // 3段目：時刻列
+  // 3段目：時刻列と各列
   html += `<div class="col timecol">${slotRows(true)}</div>`;
-
-  // 3段目：日付×工区の各列
   days.forEach(d => {
     const ds = ymd(d);
     areas.forEach((a, ai) => {
-      const cls = (ai === 0 ? " day-start" : "") + (ds === todayStr ? " today" : "");
-      html += `<div class="col${cls}" data-date="${ds}" data-area="${ai}">${slotRows(false)}</div>`;
+      html += `<div class="col${ai === 0 ? " day-start" : ""}" data-date="${ds}" data-area="${ai}">${slotRows(false)}</div>`;
     });
   });
   wk.innerHTML = html;
 
-  // 予定の帯を置く
+  // 予定の帯
   wk.querySelectorAll(".col[data-date]").forEach(col => {
-    const list = EVENTS
+    const items = list
       .filter(e => e.date === col.dataset.date && areaIndex(e.site) === Number(col.dataset.area))
       .sort((a, b) => a.sMin - b.sMin || b.eMin - a.eMin);
-    layoutLanes(list).forEach(({ e, lane, lanes }) => {
+    layoutLanes(items).forEach(({ e, lane, lanes }) => {
       const s = Math.max(e.sMin, tMin), en = Math.min(e.eMin, tMax);
-      if (en <= s) return;                                   // 表示時間外
+      if (en <= s) return;
       const div = document.createElement("div");
       div.className = "ev";
-      div.style.top = pos(s) + "%";                          // 開始位置
-      div.style.height = (pos(en) - pos(s)) + "%";           // 長さ
-      div.style.left = (lane / lanes * 100) + "%";           // 重なったときは横に並べる
+      div.style.top = pos(s) + "%";
+      div.style.height = (pos(en) - pos(s)) + "%";
+      div.style.left = (lane / lanes * 100) + "%";
       div.style.width = (100 / lanes) + "%";
       div.style.background = e.bgColor;
       div.style.color = e.textColor;
       div.style.borderLeftColor = e.textColor;
-      // ↓ 帯に出す文字（内容のみ。業者名は月表示と詳細だけに出す）
       div.innerHTML = (SHOW_TIME_IN_EVENT ? `<div class="tm">${minToHM(e.sMin)}～${minToHM(e.eMin)}</div>` : "")
-                    + esc([e.material, e.car].filter(x => x).join(" ") || e.kubun);   // 材料名＋車両×台数（なければ区分）
+        + esc(pick(e, conf().week) || e.kubun);
       div.addEventListener("click", () => openModal(e));
       col.appendChild(div);
     });
-    // 今日の列に現在時刻の赤線
     if (col.dataset.date === todayStr){
       const n = new Date(), nm = n.getHours() * 60 + n.getMinutes();
       if (nm >= tMin && nm <= tMax){
@@ -376,12 +408,12 @@ function renderWeek(){
   const last = days[days.length - 1];
   const y1 = mon.getFullYear(), m1 = mon.getMonth() + 1;
   const y2 = last.getFullYear(), m2 = last.getMonth() + 1;
-  $("range").textContent = (m1 === m2) ? `${y1}年${m1}月`
+  $("range").textContent = (y1 === y2 && m1 === m2) ? `${y1}年${m1}月`
     : (y1 === y2) ? `${y1}年${m1}月～${m2}月`
     : `${y1}年${m1}月～${y2}年${m2}月`;
 }
 
-/* 時間が重なる予定を、横に並べるための計算 */
+/* 時間が重なる予定を横に並べる計算 */
 function layoutLanes(list){
   const out = []; let group = []; let groupEnd = -1;
   const flush = () => {
@@ -402,20 +434,20 @@ function layoutLanes(list){
   return out;
 }
 
-/* ---------- 月表示を描く ---------- */
+/* ---------- 月表示 ---------- */
 function renderMonth(){
+  const list = shown();
   const y = baseDate.getFullYear(), m = baseDate.getMonth();
   const first = new Date(y, m, 1);
-  const start = new Date(y, m, 1 - ((first.getDay() + 6) % 7));        // 1日を含む週の月曜
-  const last = new Date(y, m + 1, 0);
-  const end = new Date(y, m + 1, 6 - ((last.getDay() + 6) % 7));        // 末日を含む週の日曜
+  const start = new Date(y, m, 1 - ((first.getDay() + 6) % 7));
+  const lastDay = new Date(y, m + 1, 0);
+  const end = new Date(y, m + 1, 6 - ((lastDay.getDay() + 6) % 7));
   const cols = SHOW_WEEKEND ? 7 : 5;
   const todayStr = ymd(new Date());
 
-  // マスを作る
   let html = "";
-  ["月","火","水","木","金","土","日"].slice(0, cols).forEach(w => {
-    html += `<div class="m-head ${w === "土" ? "sat" : w === "日" ? "sun" : ""}">${w}</div>`;
+  ["月","火","水","木","金","土","日"].slice(0, cols).forEach(wd => {
+    html += `<div class="m-head ${wd === "土" ? "sat" : wd === "日" ? "sun" : ""}">${wd}</div>`;
   });
   let weeks = 0;
   for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)){
@@ -431,23 +463,22 @@ function renderMonth(){
   mo.style.gridTemplateRows = `auto repeat(${weeks}, minmax(0, 1fr))`;
   mo.innerHTML = html;
 
-  // 予定を各マスに入れる
   mo.querySelectorAll(".m-day").forEach(cell => {
-    const list = EVENTS.filter(e => e.date === cell.dataset.date).sort((a, b) => a.sMin - b.sMin);
-    list.slice(0, MONTH_MAX).forEach(e => {
+    const items = list.filter(e => e.date === cell.dataset.date).sort((a, b) => a.sMin - b.sMin);
+    items.slice(0, MONTH_MAX).forEach(e => {
       const div = document.createElement("div");
       div.className = "m-ev";
       div.style.background = e.bgColor;
       div.style.color = e.textColor;
       div.style.borderLeftColor = e.textColor;
-      div.textContent = `${minToHM(e.sMin)}～${minToHM(e.eMin)} ${[e.material, e.car].filter(x => x).join(" ")}`;   // ← 月表示に出す文字（時間＋材料＋車両）
+      div.textContent = `${minToHM(e.sMin)}～${minToHM(e.eMin)} ${pick(e, conf().month)}`;
       div.addEventListener("click", () => openModal(e));
       cell.appendChild(div);
     });
-    if (list.length > MONTH_MAX){
+    if (items.length > MONTH_MAX){
       const more = document.createElement("div");
       more.className = "m-more";
-      more.textContent = `+他${list.length - MONTH_MAX}件`;   // タップでその週の週表示へ
+      more.textContent = `+他${items.length - MONTH_MAX}件`;
       more.addEventListener("click", () => { baseDate = new Date(cell.dataset.date + "T00:00"); mode = "week"; render(); });
       cell.appendChild(more);
     }
@@ -459,6 +490,7 @@ function renderMonth(){
 function render(){
   $("b-week").classList.toggle("on", mode === "week");
   $("b-month").classList.toggle("on", mode === "month");
+  $("kubun-btns").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.kubun === kubun));
   $("week").style.display = mode === "week" ? "grid" : "none";
   $("month").style.display = mode === "month" ? "grid" : "none";
   if (mode === "week") renderWeek(); else renderMonth();
@@ -466,8 +498,8 @@ function render(){
 
 /* ---------- ボタンの動き ---------- */
 function move(step){
-  if (mode === "week"){ baseDate.setDate(baseDate.getDate() + step * 7); }
-  else { baseDate = new Date(baseDate.getFullYear(), baseDate.getMonth() + step, 1); }
+  if (mode === "week") baseDate.setDate(baseDate.getDate() + step * 7);
+  else baseDate = new Date(baseDate.getFullYear(), baseDate.getMonth() + step, 1);
   render();
 }
 $("b-prev").addEventListener("click", () => move(-1));
@@ -479,24 +511,26 @@ $("b-month").addEventListener("click", () => { mode = "month"; render(); });
 /* ---------- 詳細ポップアップ ---------- */
 function openModal(e){
   const d = new Date(e.date + "T00:00");
+  const k = KUBUN[e.kubun] || { modal: [] };
   $("m-box").style.borderTopColor = e.textColor;
-  $("m-title").textContent = e.company;
+  $("m-title").textContent = e.company || "-";
   $("m-body").innerHTML =
     `日時：${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})　${minToHM(e.sMin)}～${minToHM(e.eMin)}<br>` +
-    `現場：${esc(e.site)}　区分：${esc(e.kubun)}<br>` +
-    `材料：${esc(e.material || e.detail) || "-"}<br>車両：${esc(e.car) || "-"}` + (e.note ? `<br>備考：${esc(e.note)}` : "");
+    `現場：${esc(e.site)}　区分：${esc(e.kubun)}` +
+    k.modal.map(f => `<br>${LABELS[f] || f}：${esc(e[f]) || "-"}`).join("") +
+    (e.note ? `<br>備考：${esc(e.note)}` : "");
   $("modal").style.display = "flex";
 }
 function closeModal(){ $("modal").style.display = "none"; }
 $("m-close").addEventListener("click", closeModal);
 $("modal").addEventListener("click", ev => { if (ev.target.id === "modal") closeModal(); });
 
-/* ---------- しばらく触られなければ、今週の週表示に戻す ---------- */
+/* ---------- しばらく触られなければ最初の表示に戻す ---------- */
 let idle;
 function touched(){
   clearTimeout(idle);
-  idle = setTimeout(() => { closeModal(); mode = "week"; baseDate = new Date(); render(); },
-                    BACK_TO_TODAY_MIN * 60 * 1000);
+  idle = setTimeout(() => { closeModal(); mode = "week"; kubun = START_KUBUN; baseDate = new Date(); render(); },
+    BACK_TO_TODAY_MIN * 60 * 1000);
 }
 document.addEventListener("pointerdown", touched);
 touched();

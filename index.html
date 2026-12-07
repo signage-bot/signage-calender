@@ -36,15 +36,16 @@
 :root{
   /* ---------- 【文字の設定】 ---------- */
   --font: "Segoe UI","BIZ UDPGothic","Meiryo","Hiragino Sans",sans-serif; /* 文字の種類 */
-  --title-size: 28px;   /* 画面タイトル */
+  --title-size: 28px;   /* 画面タイトル(搬入出予定)*/
   --range-size: 22px;   /* 期間の表示（2026年12月） */
-  --button-size: 16px;  /* ボタンの文字 */
+  --button-size: 16px;  /* ボタンの文字(区分・週/月) */
   --legend-size: 14px;  /* 凡例（現場名） */
-  --small-size: 13px;   /* 最終更新・曜日・時刻などの小さい文字 */
+  --updated-size: 14px;   /* 最終更新 */
+  --small-size: 16px;   /* 曜日・時刻など */
   --date-size: 20px;    /* 週表示：日付の数字 */
   --area-size: 16px;    /* 週表示：工区の見出し */
   --event-size: 15px;   /* 予定の文字（週・月共通） */
-  --modal-size: 22px;   /* 詳細ポップアップの文字 */
+  --modal-size: 18px;   /* 詳細ポップアップの文字 */
 
   /* ---------- 【色の設定】 ---------- */
   --c-page:   #f8f9fa;  /* 画面の背景 */
@@ -59,7 +60,7 @@
   --c-accent: #1a73e8;  /* 青（今日の丸・選択中の文字） */
   --c-accent-soft: #e8f0fe; /* 選択中ボタンの背景 */
   --c-lunch:  #f1f3f4;  /* 昼休みの塗り */
-  --c-now:    #ea4335;  /* 現在時刻の線 */
+  --c-now:    #eaa235;  /* 現在時刻の線 */
   --c-sat:    #1a73e8;  /* 土曜の文字 */
   --c-sun:    #d93025;  /* 日曜の文字 */
 
@@ -69,19 +70,26 @@
   --radius: 8px;         /* カレンダーの角の丸み */
   --week-bar: 0px;       /* 週表示：予定の左の線の太さ（0でなし） */
   --month-bar: 0px;      /* 月表示：予定の左の線の太さ（0でなし、4pxで線あり） */
+  --modal-w: 600px;      /* 詳細ポップアップの幅 */
+  --modal-pad: 32px 40px; /* ポップアップ内側の余白（上下 左右） */
 }
 
 /* ---------- 画面全体 ---------- */
 html,body{margin:0;height:100%;font-family:var(--font);background:var(--c-page);color:var(--c-text);}
 #wrap{display:flex;flex-direction:column;height:100vh;padding:8px 12px;box-sizing:border-box;gap:8px;}
 
+
 /* ---------- 1段目：タイトル・凡例・最終更新 ---------- */
 #top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+/* 画面タイトル(搬入出予定)*/
 #top h1{margin:0;font-size:var(--title-size);font-weight:normal;}
+/* 凡例（現場名） */
 #legend{display:flex;gap:8px;flex-wrap:wrap;}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:2px 4px;font-size:var(--legend-size);}
 .chip .dot{width:12px;height:12px;border-radius:50%;box-sizing:border-box;}
-#updated{margin-left:auto;font-size:var(--small-size);color:var(--c-sub);}
+/* 最終更新 */
+#updated{margin-left:auto;font-size:var(--updated-size);color:var(--c-sub);}
+
 
 /* ---------- 2段目：ボタン ---------- */
 #toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
@@ -156,8 +164,8 @@ html,body{margin:0;height:100%;font-family:var(--font);background:var(--c-page);
    【詳細ポップアップ】
 ============================================================ */
 #modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);align-items:center;justify-content:center;z-index:999;}
-#modal .box{background:var(--c-base);border-radius:12px;padding:24px 32px;min-width:min(460px,90vw);
-  font-size:var(--modal-size);line-height:1.8;border-top:10px solid var(--c-line-day);}
+#modal .box{background:var(--c-base);border-radius:12px;padding:var(--modal-pad);width:min(var(--modal-w),90vw);
+  box-sizing:border-box;font-size:var(--modal-size);line-height:1.8;border-top:10px solid var(--c-line-day);}
 #modal h2{margin:0 0 8px;font-size:calc(var(--modal-size) + 4px);}
 #modal button{margin-top:12px;font-family:inherit;font-size:var(--modal-size);padding:8px 30px;cursor:pointer;
   border:1px solid var(--c-line);border-radius:24px;background:var(--c-base);color:var(--c-text);}

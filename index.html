@@ -79,27 +79,25 @@ html,body{margin:0;height:100%;font-family:var(--font);background:var(--c-page);
 #wrap{display:flex;flex-direction:column;height:100vh;padding:8px 12px;box-sizing:border-box;gap:8px;}
 
 
-/* ---------- 1段目：タイトル・凡例・最終更新 ---------- */
-#top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
-/* 画面タイトル(搬入出予定)*/
+/* ---------- 1段目：週・月／区分（左）・最終更新（右） ---------- */
+#top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
 #top h1{margin:0;font-size:var(--title-size);font-weight:normal;}
-/* 凡例（現場名） */
-#legend{display:flex;gap:8px;flex-wrap:wrap;}
+#updated{margin-left:auto;font-size:var(--small-size);color:var(--c-sub);}
+/* ---------- 2段目：今日◀年月▶（左）・凡例（中央）＝カレンダー枠の見出し ---------- */
+#toolbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;
+  background:var(--c-base);border:1px solid var(--c-line);border-bottom:none;
+  border-radius:var(--radius) var(--radius) 0 0;padding:6px 12px;margin-bottom:-8px;}
+#toolbar .nav{display:flex;align-items:center;gap:6px;}
+#legend{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:2px 4px;font-size:var(--legend-size);}
 .chip .dot{width:12px;height:12px;border-radius:50%;box-sizing:border-box;}
-/* 最終更新 */
-#updated{margin-left:auto;font-size:var(--updated-size);color:var(--c-sub);}
-
-
-/* ---------- 2段目：ボタン ---------- */
-#toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
-#toolbar button{font-family:inherit;font-size:var(--button-size);padding:6px 18px;cursor:pointer;
+/* ---------- ボタン共通（1段目・2段目） ---------- */
+#top button,#toolbar button{font-family:inherit;font-size:var(--button-size);padding:6px 18px;cursor:pointer;
   border:1px solid var(--c-line);border-radius:20px;background:var(--c-base);color:var(--c-text);}
-#toolbar button:hover{background:var(--c-hover);}
+#top button:hover,#toolbar button:hover{background:var(--c-hover);}
 #toolbar button.circle{width:var(--circle-btn);height:var(--circle-btn);padding:0;border-radius:50%;
   color:var(--c-sub);font-size:14px;display:inline-flex;align-items:center;justify-content:center;}
-#range{font-size:var(--range-size);margin:0 8px;}
-#toolbar .right{margin-left:auto;display:flex;gap:12px;flex-wrap:wrap;}
+#range{font-size:var(--range-size);margin:0 4px;}
 /* つながったボタン（区分／週・月） */
 .seg{display:flex;}
 .seg button{border-radius:0 !important;}
@@ -110,7 +108,7 @@ html,body{margin:0;height:100%;font-family:var(--font);background:var(--c-page);
 
 /* ---------- 表示エリア ---------- */
 #view{flex:1;min-height:0;}
-#week,#month{height:100%;border:1px solid var(--c-line);border-radius:var(--radius);
+#week,#month{height:100%;border:1px solid var(--c-line);border-radius:0 0 var(--radius) var(--radius);
   overflow:hidden;box-sizing:border-box;background:var(--c-base);}
 
 /* ============================================================
@@ -141,7 +139,9 @@ html,body{margin:0;height:100%;font-family:var(--font);background:var(--c-page);
   border-left:var(--week-bar) solid;box-shadow:0 0 0 1px var(--c-base);}
 .ev .tm{font-weight:normal;font-size:.85em;}
 .now{position:absolute;left:0;right:0;border-top:2px solid var(--c-now);z-index:5;pointer-events:none;}
-.now::before{content:"";position:absolute;left:-6px;top:-7px;width:12px;height:12px;border-radius:50%;background:var(--c-now);}
+.now.first::before,.now.last::after{content:"";position:absolute;top:-7px;width:12px;height:12px;border-radius:50%;background:var(--c-now);}
+.now.first::before{left:-6px;}   /* その日の左端の丸 */
+.now.last::after{right:-6px;}    /* その日の右端の丸 */
 
 /* ============================================================
    【月表示】横：曜日 ／ 縦：週
@@ -177,25 +177,25 @@ html,body{margin:0;height:100%;font-family:var(--font);background:var(--c-page);
 <!-- ============================================================
   【HTML：画面の骨組み】上から：タイトル行 → ボタン行 → 表示エリア
 ============================================================ -->
-<div id="wrap">
   <div id="top">                                  <!-- 1段目 -->
-    <h1>搬入出等予定</h1>                          <!-- 画面タイトル -->
-    <div id="legend"></div>                        <!-- 凡例（自動） -->
-    <div id="updated"></div>                       <!-- 最終更新（自動） -->
-  </div>
-
-  <div id="toolbar">                              <!-- 2段目 -->
-    <button type="button" id="b-prev" class="circle" aria-label="前へ">◀</button>
-    <button type="button" id="b-today">今日</button>
-    <button type="button" id="b-next" class="circle" aria-label="次へ">▶</button>
-    <span id="range"></span>                       <!-- 期間（自動） -->
-    <div class="right">
-      <div class="seg" id="kubun-btns"></div>      <!-- 区分ボタン（自動） -->
-      <div class="seg">
-        <button type="button" id="b-week">週</button>
-        <button type="button" id="b-month">月</button>
-      </div>
+    <!-- ※タイトル非表示中。戻すときは、次の行の「<!--」と「-->」を消す -->
+    <!-- <h1>搬入出等予定</h1> -->
+    <div class="seg">
+      <button type="button" id="b-week">週</button>
+      <button type="button" id="b-month">月</button>
     </div>
+    <div class="seg" id="kubun-btns"></div>      <!-- 区分ボタン（自動） -->
+    <div id="updated"></div>                       <!-- 最終更新（自動・右寄せ） -->
+  </div>
+  <div id="toolbar">                              <!-- 2段目（カレンダー枠の見出し） -->
+    <div class="nav">
+      <button type="button" id="b-today">今日</button>
+      <button type="button" id="b-prev" class="circle" aria-label="前へ">◀</button>
+      <span id="range"></span>                     <!-- 年月（自動） -->
+      <button type="button" id="b-next" class="circle" aria-label="次へ">▶</button>
+    </div>
+    <div id="legend"></div>                        <!-- 凡例（自動・中央） -->
+    <div></div>                                    <!-- 右側の空き（凡例を中央にそろえるため） -->
   </div>
 
   <div id="view">                                 <!-- 表示エリア -->
@@ -233,8 +233,8 @@ const KUBUN = {
       { name: "高層塔・救助塔", sites: ["高層塔", "救助塔"] },
       { name: "風水害",         sites: ["風水害"] },
     ],
-    week:  ["material", "car"],
-    month: ["material", "car"],
+    week:  ["car", "material"],
+    month: ["car", "material"],
     modal: ["material", "car"],
   },
   "揚重": { areas: THREE_SITES, week: ["company"], month: ["company"], modal: [] },
@@ -404,8 +404,11 @@ function renderWeek(){
     if (col.dataset.date === todayStr){
       const n = new Date(), nm = n.getHours() * 60 + n.getMinutes();
       if (nm >= tMin && nm <= tMax){
+        const ai = Number(col.dataset.area);
         const line = document.createElement("div");
-        line.className = "now";
+        line.className = "now"
+          + (ai === 0 ? " first" : "")                  // その日の左端の列 → 左に丸
+          + (ai === areas.length - 1 ? " last" : "");   // その日の右端の列 → 右に丸
         line.style.top = pos(nm) + "%";
         col.appendChild(line);
       }

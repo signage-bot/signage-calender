@@ -112,14 +112,12 @@ html,body{margin:0;height:100%;font-family:var(--font);background:var(--c-page);
   padding:6px 12px;
   margin-bottom:-8px;
 }
-
 #toolbar .nav{
   display:flex;
   align-items:center;
   gap:6px;
   flex-shrink:0;
 }
-
 #legend{
  display:flex;
  align-items:center;
@@ -127,7 +125,6 @@ html,body{margin:0;height:100%;font-family:var(--font);background:var(--c-page);
  flex-wrap:wrap;
  justify-content:flex-start;
 }
-
 .chip{
   display:inline-flex;
   align-items:center;
@@ -135,7 +132,13 @@ html,body{margin:0;height:100%;font-family:var(--font);background:var(--c-page);
   padding:2px 4px;
   font-size:var(--legend-size);
 }
-.chip .dot{width:12px;height:12px;border-radius:50%;box-sizing:border-box;}
+.chip .dot{
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  box-sizing:border-box;
+}
+
 /* ---------- ボタン共通（1段目・2段目） ---------- */
 #top button,#toolbar button{font-family:inherit;font-size:var(--button-size);padding:6px 18px;cursor:pointer;
   border:1px solid var(--c-line);border-radius:20px;background:var(--c-base);color:var(--c-text);}
@@ -164,7 +167,17 @@ html,body{margin:0;height:100%;font-family:var(--font);background:var(--c-page);
   border-left:1px solid var(--c-line);border-bottom:1px solid var(--c-line);}
 .cell-date{flex-direction:column;gap:2px;line-height:1.1;}
 .cell-date .wd{font-size:var(--small-size);color:var(--c-sub);}
-.cell-date .dn{font-size:var(--date-size);width:40px;height:40px;line-height:40px;border-radius:50%;}
+.cell-date .dn{
+ font-size:var(--date-size);
+ width:40px;
+ height:40px;
+ line-height:38px;
+ border-radius:50%;
+ border:1px solid var(--c-line);
+ box-sizing:border-box;
+ cursor:pointer;
+ transition:background .15s,border-color .15s;
+}
 .cell-date.today .wd{color:var(--c-accent);}
 .cell-date.today .dn{background:var(--c-accent);color:#fff;}
 .cell-area{font-size:var(--area-size);color:var(--c-sub);}
@@ -196,7 +209,20 @@ html,body{margin:0;height:100%;font-family:var(--font);background:var(--c-page);
 .m-head:first-child{border-left:none;}
 .m-day{border-left:1px solid var(--c-line);border-top:1px solid var(--c-line);padding:2px 4px 4px;
   overflow:hidden;min-height:0;display:flex;flex-direction:column;gap:2px;}
-.m-num{align-self:center;font-size:14px;width:26px;height:26px;line-height:26px;text-align:center;border-radius:50%;margin-bottom:2px;}
+.m-num{
+ align-self:center;
+ font-size:14px;
+ width:30px;
+ height:30px;
+ line-height:28px;
+ text-align:center;
+ border-radius:50%;
+ border:1px solid var(--c-line);
+ box-sizing:border-box;
+ margin-bottom:2px;
+ cursor:pointer;
+ transition:background .15s,border-color .15s;
+}
 .m-day.other .m-num{color:var(--c-faint);}
 .m-day.sat .m-num{color:var(--c-sat);} .m-day.sun .m-num{color:var(--c-sun);}
 .m-day.today .m-num{background:var(--c-accent);color:#fff;font-weight:bold;}
@@ -215,16 +241,32 @@ html,body{margin:0;height:100%;font-family:var(--font);background:var(--c-page);
 #modal button{margin-top:12px;font-family:inherit;font-size:var(--modal-size);padding:8px 30px;cursor:pointer;
   border:1px solid var(--c-line);border-radius:24px;background:var(--c-base);color:var(--c-text);}
 #modal button:hover{background:var(--c-hover);}
-/* ---------- 日付ボタン ---------- */
+
+/* ---------- 日付ボタンの共通デザイン ---------- */
 .cell-date .dn,
 .m-num{
- cursor:pointer;
  user-select:none;
 }
 
 .cell-date .dn:hover,
 .m-num:hover{
- box-shadow:0 0 0 2px var(--c-accent);
+ background:var(--c-accent-soft);
+ border-color:var(--c-accent);
+ color:var(--c-accent);
+}
+
+/* 今日の青丸は維持 */
+.cell-date.today .dn,
+.m-day.today .m-num{
+ background:var(--c-accent);
+ border-color:var(--c-accent);
+ color:#fff;
+}
+
+.cell-date.today .dn:hover,
+.m-day.today .m-num:hover{
+ background:#1557b0;
+ color:#fff;
 }
 
 /* ---------- 日別一覧 ---------- */
@@ -239,32 +281,57 @@ html,body{margin:0;height:100%;font-family:var(--font);background:var(--c-page);
  min-height:0;
 }
 
+/* ---------- 日別一覧：カードデザイン ---------- */
 .day-list{
  display:flex;
  flex-direction:column;
- gap:8px;
+ gap:10px;
 }
 
 .day-item{
  padding:12px 16px;
- border-radius:8px;
+ border-radius:10px;
  border:1px solid var(--c-line);
+ border-left:5px solid var(--site-color);
+ background:var(--site-bg);
+ color:var(--c-text);
  line-height:1.5;
+ box-shadow:0 1px 3px rgba(0,0,0,.04);
+}
+
+.day-main{
+ display:flex;
+ align-items:center;
+ gap:16px;
 }
 
 .day-time{
+ flex-shrink:0;
  font-size:16px;
- font-weight:bold;
- margin-bottom:4px;
+ font-weight:600;
+ color:var(--site-color);
 }
 
 .day-company{
- font-weight:bold;
+ font-size:17px;
+ font-weight:600;
+ min-width:0;
+ overflow-wrap:anywhere;
 }
 
-.day-detail{
- font-size:15px;
- margin-top:4px;
+.day-details{
+ display:flex;
+ flex-wrap:wrap;
+ gap:6px 20px;
+ margin-top:6px;
+ font-size:14px;
+ color:var(--c-text);
+}
+
+.day-note{
+ margin-top:6px;
+ font-size:14px;
+ color:var(--c-sub);
 }
 
 .day-empty{
@@ -338,7 +405,7 @@ const KUBUN = {
     ],
     week:  ["car", "material"],
     month: ["car", "material"],
-    modal: ["material", "car"],
+    modal: ["car", "material"],
   },
   "揚重": { areas: THREE_SITES, week: ["company"], month: ["company"], modal: [] },
   "LSEV": { areas: THREE_SITES, week: ["company"], month: ["company"], modal: [] },
@@ -677,32 +744,42 @@ function openDayList(dateStr){
    const item = document.createElement("div");
    item.className = "day-item";
 
-   // 現場の色を反映
-   item.style.background = e.bgColor || "var(--c-base)";
-   item.style.color = e.textColor || "var(--c-text)";
+   // 現場カラーをカードのアクセントに使用
+   item.style.setProperty("--site-color", e.textColor || "var(--c-accent)");
+   item.style.setProperty("--site-bg", e.bgColor || "var(--c-base)");
 
-   // 区分ごとの詳細項目
+   // 材料・車両などの詳細項目
    const k = KUBUN[e.kubun] || { modal: [] };
 
-   const details = k.modal.map(f =>
-    `<div>${LABELS[f] || f}：${esc(e[f]) || "-"}</div>`
-   ).join("");
+   const details = k.modal
+    .filter(f => e[f])
+    .map(f => `<span>${esc(e[f])}</span>`)
+    .join("");
 
    item.innerHTML = `
-    <div class="day-time">
-     ${minToHM(e.sMin)}～${minToHM(e.eMin)}
+    <div class="day-main">
+     <div class="day-time">
+      ${minToHM(e.sMin)}～${minToHM(e.eMin)}
+     </div>
+
+     <div class="day-company">
+      ${esc(e.company || "-")}
+     </div>
     </div>
 
-    <div class="day-company">
-     ${esc(e.company || "-")}
-    </div>
+    ${details ? `
+     <div class="day-details">
+      ${details}
+     </div>
+    ` : ""}
 
-    <div class="day-detail">
-     現場：${esc(e.site)}<br>
-     ${details}
-     ${e.note ? `<div>備考：${esc(e.note)}</div>` : ""}
-    </div>
+    ${e.note ? `
+     <div class="day-note">
+      ${esc(e.note)}
+     </div>
+    ` : ""}
    `;
+
 
    list.appendChild(item);
 

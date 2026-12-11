@@ -80,16 +80,61 @@ html,body{margin:0;height:100%;font-family:var(--font);background:var(--c-page);
 
 
 /* ---------- 1段目：週・月／区分（左）・最終更新（右） ---------- */
-#top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
-#top h1{margin:0;font-size:var(--title-size);font-weight:normal;}
-#updated{margin-left:auto;font-size:var(--small-size);color:var(--c-sub);}
+#top{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+#top h1{
+  margin:0;
+  font-size:var(--title-size);
+  font-weight:normal;
+}
+#updated{
+  margin-left:auto;
+  font-size:var(--small-size);
+  color:var(--c-sub);
+}
+
 /* ---------- 2段目：今日◀年月▶（左）・凡例（中央）＝カレンダー枠の見出し ---------- */
-#toolbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;
-  background:var(--c-base);border:1px solid var(--c-line);border-bottom:none;
-  border-radius:var(--radius) var(--radius) 0 0;padding:6px 12px;margin-bottom:-8px;}
-#toolbar .nav{display:flex;align-items:center;gap:6px;}
-#legend{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 4px;font-size:var(--legend-size);}
+/* ---------- 2段目：年月・凡例（左寄せ） ---------- */
+#toolbar{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:24px;
+  flex-wrap:wrap;
+  background:var(--c-base);
+  border:1px solid var(--c-line);
+  border-bottom:none;
+  border-radius:var(--radius) var(--radius) 0 0;
+  padding:6px 12px;
+  margin-bottom:-8px;
+}
+
+#toolbar .nav{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-shrink:0;
+}
+
+#legend{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ flex-wrap:wrap;
+ justify-content:flex-start;
+}
+
+.chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:2px 4px;
+  font-size:var(--legend-size);
+}
 .chip .dot{width:12px;height:12px;border-radius:50%;box-sizing:border-box;}
 /* ---------- ボタン共通（1段目・2段目） ---------- */
 #top button,#toolbar button{font-family:inherit;font-size:var(--button-size);padding:6px 18px;cursor:pointer;
@@ -170,6 +215,63 @@ html,body{margin:0;height:100%;font-family:var(--font);background:var(--c-page);
 #modal button{margin-top:12px;font-family:inherit;font-size:var(--modal-size);padding:8px 30px;cursor:pointer;
   border:1px solid var(--c-line);border-radius:24px;background:var(--c-base);color:var(--c-text);}
 #modal button:hover{background:var(--c-hover);}
+/* ---------- 日付ボタン ---------- */
+.cell-date .dn,
+.m-num{
+ cursor:pointer;
+ user-select:none;
+}
+
+.cell-date .dn:hover,
+.m-num:hover{
+ box-shadow:0 0 0 2px var(--c-accent);
+}
+
+/* ---------- 日別一覧 ---------- */
+#modal .box{
+ max-height:85vh;
+ display:flex;
+ flex-direction:column;
+}
+
+#m-body{
+ overflow-y:auto;
+ min-height:0;
+}
+
+.day-list{
+ display:flex;
+ flex-direction:column;
+ gap:8px;
+}
+
+.day-item{
+ padding:12px 16px;
+ border-radius:8px;
+ border:1px solid var(--c-line);
+ line-height:1.5;
+}
+
+.day-time{
+ font-size:16px;
+ font-weight:bold;
+ margin-bottom:4px;
+}
+
+.day-company{
+ font-weight:bold;
+}
+
+.day-detail{
+ font-size:15px;
+ margin-top:4px;
+}
+
+.day-empty{
+ padding:20px;
+ text-align:center;
+ color:var(--c-sub);
+}
 </style>
 </head>
 
@@ -196,7 +298,7 @@ html,body{margin:0;height:100%;font-family:var(--font);background:var(--c-page);
       <button type="button" id="b-next" class="circle" aria-label="次へ">▶</button>
     </div>
     <div id="legend"></div>                        <!-- 凡例（自動・中央） -->
-    <div></div>                                    <!-- 右側の空き（凡例を中央にそろえるため） -->
+    <!--<div></div>                                    < 右側の空き（凡例を中央にそろえるため） -->
   </div>
 
   <div id="view">                                 <!-- 表示エリア -->
@@ -379,6 +481,12 @@ function renderWeek(){
     });
   });
   wk.innerHTML = html;
+  // 週表示：日付を押すと日別一覧を表示
+wk.querySelectorAll(".cell-date").forEach((cell, i) => {
+ cell.addEventListener("click", () => {
+  openDayList(ymd(days[i]));
+ });
+});
 
   // 予定の帯
   wk.querySelectorAll(".col[data-date]").forEach(col => {
@@ -399,7 +507,7 @@ function renderWeek(){
       div.style.borderLeftColor = e.textColor;
       div.innerHTML = (SHOW_TIME_IN_EVENT ? `<div class="tm">${minToHM(e.sMin)}～${minToHM(e.eMin)}</div>` : "")
         + esc(pick(e, conf().week) || e.kubun);
-      div.addEventListener("click", () => openModal(e));
+      div.addEventListener("click", () => openDayList(e.date));
       col.appendChild(div);
     });
     if (col.dataset.date === todayStr){
@@ -476,6 +584,12 @@ function renderMonth(){
   mo.innerHTML = html;
 
   mo.querySelectorAll(".m-day").forEach(cell => {
+    // 月表示：日付を押すと日別一覧を表示
+const dateButton = cell.querySelector(".m-num");
+
+dateButton.addEventListener("click", () => {
+ openDayList(cell.dataset.date);
+});
     const items = list.filter(e => e.date === cell.dataset.date).sort((a, b) => a.sMin - b.sMin);
     items.slice(0, MONTH_MAX).forEach(e => {
       const div = document.createElement("div");
@@ -484,14 +598,16 @@ function renderMonth(){
       div.style.color = e.textColor;
       div.style.borderLeftColor = e.textColor;
       div.textContent = `${minToHM(e.sMin)}～${minToHM(e.eMin)} ${pick(e, conf().month)}`;
-      div.addEventListener("click", () => openModal(e));
+      div.addEventListener("click", () => openDayList(e.date));
       cell.appendChild(div);
     });
     if (items.length > MONTH_MAX){
       const more = document.createElement("div");
       more.className = "m-more";
       more.textContent = `+他${items.length - MONTH_MAX}件`;
-      more.addEventListener("click", () => { baseDate = new Date(cell.dataset.date + "T00:00"); mode = "week"; render(); });
+      more.addEventListener("click", () => {
+ openDayList(cell.dataset.date);
+});
       cell.appendChild(more);
     }
   });
@@ -520,18 +636,87 @@ $("b-today").addEventListener("click", () => { baseDate = new Date(); render(); 
 $("b-week").addEventListener("click", () => { mode = "week"; render(); });
 $("b-month").addEventListener("click", () => { mode = "month"; render(); });
 
-/* ---------- 詳細ポップアップ ---------- */
-function openModal(e){
-  const d = new Date(e.date + "T00:00");
-  const k = KUBUN[e.kubun] || { modal: [] };
-  $("m-box").style.borderTopColor = e.textColor;
-  $("m-title").textContent = e.company || "-";
-  $("m-body").innerHTML =
-    `日時：${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})　${minToHM(e.sMin)}～${minToHM(e.eMin)}<br>` +
-    `現場：${esc(e.site)}　区分：${esc(e.kubun)}` +
-    k.modal.map(f => `<br>${LABELS[f] || f}：${esc(e[f]) || "-"}`).join("") +
-    (e.note ? `<br>備考：${esc(e.note)}` : "");
-  $("modal").style.display = "flex";
+/* ---------- 日別一覧ポップアップ ---------- */
+function openDayList(dateStr){
+
+ const d = new Date(dateStr + "T00:00");
+
+ // 選択中の区分・日付の予定を取得
+ const items = shown()
+  .filter(e => e.date === dateStr)
+  .sort((a,b) =>
+    a.sMin - b.sMin ||
+    a.eMin - b.eMin ||
+    areaIndex(a.site) - areaIndex(b.site)
+  );
+
+ // 日付と区分をタイトルに表示
+ $("m-title").textContent =
+  `${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}） ${kubun}予定`;
+
+ // ポップアップ上部の色
+ $("m-box").style.borderTopColor = "var(--c-accent)";
+
+ const body = $("m-body");
+ body.innerHTML = "";
+
+ const list = document.createElement("div");
+ list.className = "day-list";
+
+ if(items.length === 0){
+
+  const empty = document.createElement("div");
+  empty.className = "day-empty";
+  empty.textContent = "予定はありません";
+  list.appendChild(empty);
+
+ }else{
+
+  items.forEach(e => {
+
+   const item = document.createElement("div");
+   item.className = "day-item";
+
+   // 現場の色を反映
+   item.style.background = e.bgColor || "var(--c-base)";
+   item.style.color = e.textColor || "var(--c-text)";
+
+   // 区分ごとの詳細項目
+   const k = KUBUN[e.kubun] || { modal: [] };
+
+   const details = k.modal.map(f =>
+    `<div>${LABELS[f] || f}：${esc(e[f]) || "-"}</div>`
+   ).join("");
+
+   item.innerHTML = `
+    <div class="day-time">
+     ${minToHM(e.sMin)}～${minToHM(e.eMin)}
+    </div>
+
+    <div class="day-company">
+     ${esc(e.company || "-")}
+    </div>
+
+    <div class="day-detail">
+     現場：${esc(e.site)}<br>
+     ${details}
+     ${e.note ? `<div>備考：${esc(e.note)}</div>` : ""}
+    </div>
+   `;
+
+   list.appendChild(item);
+
+  });
+
+ }
+
+ body.appendChild(list);
+
+ $("modal").style.display = "flex";
+}
+
+function closeModal(){
+ $("modal").style.display = "none";
 }
 function closeModal(){ $("modal").style.display = "none"; }
 $("m-close").addEventListener("click", closeModal);

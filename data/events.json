@@ -1,5 +1,5 @@
 {
-  "updated": "2026/12/14 10:13",
+  "updated": "2026/12/14 12:00",
   "slotMin": "08:00:00",
   "slotMax": "17:00:00",
   "sites": [
@@ -384,6 +384,19 @@
       "car": "ローリー×1台",
       "note": "終日",
       "no": "B-0014",
+      "textColor": "#0065B0",
+      "bgColor": "#EAF3FA"
+    },
+    {
+      "start": "2026-12-15T08:00",
+      "end": "2026-12-15T17:00",
+      "site": "救助塔",
+      "kubun": "搬入出",
+      "company": "㈱角藤",
+      "material": "燃料",
+      "car": "ローリー×1台",
+      "note": "終日",
+      "no": "B-0015",
       "textColor": "#0065B0",
       "bgColor": "#EAF3FA"
     }

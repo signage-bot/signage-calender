@@ -231,10 +231,24 @@ html,body{
    【月表示】横：曜日 ／ 縦：週
 ============================================================ */
 #month{display:grid;}
-.m-head{text-align:center;font-size:var(--small-size);color:var(--c-sub);padding:6px 0 2px;border-left:1px solid var(--c-line);}
-.m-head:first-child{border-left:none;}
-.m-day{border-left:1px solid var(--c-line);border-top:1px solid var(--c-line);padding:2px 4px 4px;
-  overflow:hidden;min-height:0;display:flex;flex-direction:column;gap:2px;}
+.m-head{text-align:center;
+  font-size:var(--small-size);
+  color:var(--c-sub);
+  padding:6px 0 2px;
+  border-left:1px solid var(--c-line);
+}
+.m-head:first-child{
+  border-left:none;
+}
+.m-day{border-left:1px solid var(--c-line);
+  border-top:1px solid var(--c-line);
+  padding:2px 4px 4px;
+  overflow:hidden;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
 .m-num{
  align-self:center;
  font-size:14px;
@@ -249,24 +263,69 @@ html,body{
  cursor:pointer;
  transition:background .15s,border-color .15s;
 }
-.m-day.other .m-num{color:var(--c-faint);}
-.m-day.sat .m-num{color:var(--c-sat);} .m-day.sun .m-num{color:var(--c-sun);}
-.m-day.today .m-num{background:var(--c-accent);color:#fff;font-weight:bold;}
-.m-ev{font-size:var(--event-size);font-weight:bold;border-radius:4px;padding:1px 6px;border-left:var(--month-bar) solid;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;}
-.m-ev:hover{filter:brightness(.95);}
-.m-more{font-size:var(--small-size);padding-left:6px;cursor:pointer;}
+.m-day.other .m-num{
+  color:var(--c-faint);
+}
+.m-day.sat .m-num{
+  color:var(--c-sat);
+} .m-day.sun .m-num{
+  color:var(--c-sun);
+}
+.m-day.today .m-num{
+  background:var(--c-accent);
+  color:#fff;
+  font-weight:bold;
+}
+.m-ev{font-size:var(--event-size);
+  font-weight:bold;
+  border-radius:4px;
+  padding:1px 6px;
+  border-left:var(--month-bar) solid;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  cursor:pointer;
+}
+.m-ev:hover{filter:brightness(.95);
+}
+.m-more{font-size:var(--small-size);
+  padding-left:6px;
+  cursor:pointer;
+}
 
 /* ============================================================
    【詳細ポップアップ】
 ============================================================ */
-#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);align-items:center;justify-content:center;z-index:999;}
-#modal .box{background:var(--c-base);border-radius:12px;padding:var(--modal-pad);width:min(var(--modal-w),90vw);
-  box-sizing:border-box;font-size:var(--modal-size);line-height:1.8;border-top:10px solid var(--c-line-day);}
-#modal h2{margin:0 0 8px;font-size:calc(var(--modal-size) + 4px);}
-#modal button{margin-top:12px;font-family:inherit;font-size:var(--modal-size);padding:8px 30px;cursor:pointer;
-  border:1px solid var(--c-line);border-radius:24px;background:var(--c-base);color:var(--c-text);}
-#modal button:hover{background:var(--c-hover);}
+#modal{display:none;position:fixed;
+  inset:0;background:rgba(0,0,0,.45);
+  align-items:center;
+  justify-content:center;
+  z-index:999;
+}
+#modal .box{background:var(--c-base);
+  border-radius:12px;
+  padding:var(--modal-pad);
+  width:min(var(--modal-w),90vw);
+  box-sizing:border-box;
+  font-size:var(--modal-size);
+  line-height:1.8;
+  border-top:10px solid var(--c-line-day);
+}
+#modal h2{margin:0 0 8px;
+  font-size:calc(var(--modal-size) + 4px);
+}
+#modal button{margin-top:12px;
+  font-family:inherit;
+  font-size:var(--modal-size);
+  padding:8px 30px;
+  cursor:pointer;
+  border:1px solid var(--c-line);
+  border-radius:24px;
+  background:var(--c-base);
+  color:var(--c-text);
+}
+#modal button:hover{background:var(--c-hover);
+}
 
 /* ---------- 日付ボタンの共通デザイン ---------- */
 .cell-date .dn,
@@ -442,8 +501,8 @@ const LABELS = { company: "業者", material: "材料", car: "車両" };  // 詳
    【動きの設定】
 ============================================================ */
 const DATA_URL = "data/events.json";  // 予定データの場所（変更不要）
-const REFRESH_MINUTES = 5;            // 何分ごとにデータを読み直すか
-const PAGE_RELOAD_HOURS = 6;          // 何時間ごとに画面ごと再読み込みするか（固まり防止）
+const REFRESH_MINUTES = 6;            // 何分ごとにデータを読み直すか
+const PAGE_RELOAD_HOURS = 1;          // 何時間ごとに画面ごと再読み込みするか（固まり防止）
 const BACK_TO_TODAY_MIN = 3;          // 何分触らなければ最初の表示（今週・週表示）に戻すか
 const SHOW_WEEKEND = false;           // 土日も表示するなら true
 const SLOT_MINUTES = 30;              // 週表示の1行あたりの分数

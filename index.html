@@ -113,8 +113,14 @@ html,body{
 }
 
 #b-refresh:disabled{
- opacity:.5;
- cursor:wait;
+ opacity:.85;
+ cursor:default;
+}
+
+#b-refresh{
+ margin-left:auto;
+ min-width:170px;
+ text-align:center;
 }
 
 /* ---------- 2段目：今日◀年月▶（左）・凡例（中央）＝カレンダー枠の見出し ---------- */
@@ -550,23 +556,58 @@ $("kubun-btns").querySelectorAll("button").forEach(b =>
 
 /* ---------- データの読み込み ---------- */
 async function loadData(){
-  try{
-    const res = await fetch(DATA_URL + "?t=" + Date.now(), { cache: "no-store" });
-    DATA = await res.json();
-    EVENTS = (DATA.events || []).map(e => ({
-      ...e,
-      date: e.start.slice(0, 10),
-      sMin: toMin(e.start.slice(11, 16)),
-      eMin: toMin(e.end.slice(11, 16)),
-    }));
-    $("updated").textContent = "最終更新：" + (DATA.updated || "-");
-    $("legend").innerHTML = (DATA.sites || []).map(s =>
-      `<span class="chip"><span class="dot" style="background:${esc(s.bg)};border:2px solid ${esc(s.text)}"></span>${esc(s.name)}</span>`).join("");
-  }catch(err){
-    console.error(err);
-    $("updated").textContent = "データを読み込めませんでした";
+
+ try{
+  const res = await fetch(DATA_URL + "?t=" + Date.now(), {
+   cache: "no-store"
+  });
+
+  if(!res.ok){
+   throw new Error("HTTP " + res.status);
   }
+
+  const newData = await res.json();
+
+  if(!Array.isArray(newData.events)){
+   throw new Error("予定データの形式が正しくありません");
+  }
+
+  // 更新前のJSONと比較
+  const oldJSON = JSON.stringify(DATA);
+  const newJSON = JSON.stringify(newData);
+  const changed = oldJSON !== newJSON;
+
+  DATA = newData;
+
+  EVENTS = (DATA.events || []).map(e => ({
+   ...e,
+   date: e.start.slice(0, 10),
+   sMin: toMin(e.start.slice(11, 16)),
+   eMin: toMin(e.end.slice(11, 16)),
+  }));
+
+  $("updated").textContent =
+   "最終更新：" + (DATA.updated || "-");
+
+  $("legend").innerHTML = (DATA.sites || []).map(s =>
+   `<span class="chip">
+    <span class="dot" style="background:${esc(s.bg)};border:2px solid ${esc(s.text)}"></span>
+    ${esc(s.name)}
+   </span>`
+  ).join("");
+
   render();
+
+  return changed;
+
+ }catch(err){
+
+  console.error(err);
+
+  $("updated").textContent = "データを読み込めませんでした";
+
+  throw err;
+ }
 }
 
 /* ---------- 予定がどの列に入るか ---------- */
@@ -904,18 +945,38 @@ document.addEventListener("pointerdown", touched);
 touched();
 
 /* ---------- 手動更新ボタン ---------- */
+let refreshTimer;
+
 $("b-refresh").addEventListener("click", async () => {
 
  const btn = $("b-refresh");
+
+ clearTimeout(refreshTimer);
 
  btn.disabled = true;
  btn.textContent = "↻ 更新中...";
 
  try{
-  await loadData();
+
+  const changed = await loadData();
+
+  if(changed){
+   btn.textContent = "✓ 更新しました";
+  }else{
+   btn.textContent = "✓ 最新の状態です";
+  }
+
+ }catch(err){
+
+  btn.textContent = "⚠ 更新できませんでした";
+
  }finally{
-  btn.disabled = false;
-  btn.textContent = "↻ 更新";
+
+  refreshTimer = setTimeout(() => {
+   btn.disabled = false;
+   btn.textContent = "↻ 更新";
+  }, 3000);
+
  }
 
 });

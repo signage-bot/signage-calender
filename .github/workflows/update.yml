@@ -4,6 +4,8 @@ on:
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
+  repository_dispatch:
+    types: [calendar_update]
 
 permissions:
   contents: write

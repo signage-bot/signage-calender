@@ -104,9 +104,17 @@ html,body{
   font-weight:normal;
 }
 #updated{
-  margin-left:auto;
-  font-size:var(--small-size);
-  color:var(--c-sub);
+ font-size:var(--small-size);
+ color:var(--c-sub);
+}
+/* ---------- JSON更新ボタン ---------- */
+#b-refresh{
+ margin-left:auto;
+}
+
+#b-refresh:disabled{
+ opacity:.5;
+ cursor:wait;
 }
 
 /* ---------- 2段目：今日◀年月▶（左）・凡例（中央）＝カレンダー枠の見出し ---------- */
@@ -440,7 +448,8 @@ html,body{
       <button type="button" id="b-month">月</button>
     </div>
     <div class="seg" id="kubun-btns"></div>      <!-- 区分ボタン（自動） -->
-    <div id="updated"></div>                       <!-- 最終更新（自動・右寄せ） -->
+    <button type="button" id="b-refresh">↻ 更新</button>
+  <div id="updated"></div>                       <!-- 最終更新（自動・右寄せ） -->
   </div>
   <div id="toolbar">                              <!-- 2段目（カレンダー枠の見出し） -->
     <div class="nav">
@@ -893,6 +902,23 @@ function touched(){
 }
 document.addEventListener("pointerdown", touched);
 touched();
+
+/* ---------- 手動更新ボタン ---------- */
+$("b-refresh").addEventListener("click", async () => {
+
+ const btn = $("b-refresh");
+
+ btn.disabled = true;
+ btn.textContent = "↻ 更新中...";
+
+ try{
+  await loadData();
+ }finally{
+  btn.disabled = false;
+  btn.textContent = "↻ 更新";
+ }
+
+});
 
 /* ---------- 自動更新 ---------- */
 loadData();

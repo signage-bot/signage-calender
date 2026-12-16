@@ -601,7 +601,7 @@ async function loadData(){
   }));
 
   $("updated").textContent =
-   "データ生成：" + (DATA.updated || "-");
+   "データ取得：" + (DATA.updated || "-");
 
   $("legend").innerHTML = (DATA.sites || []).map(s =>
    `<span class="chip">

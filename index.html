@@ -418,6 +418,20 @@ html,body{
  overflow-wrap:anywhere;
 }
 
+/* ---------- 日別一覧：管理番号 ---------- */
+.day-no{
+ margin-left:auto;
+ flex-shrink:0;
+ font-size:13px;
+ font-weight:normal;
+ color:var(--c-sub);
+ background:var(--c-hover);
+ border:1px solid var(--c-line);
+ border-radius:6px;
+ padding:2px 8px;
+ white-space:nowrap;
+}
+
 .day-details{
  display:flex;
  flex-wrap:wrap;
@@ -454,7 +468,7 @@ html,body{
       <button type="button" id="b-month">月</button>
     </div>
     <div class="seg" id="kubun-btns"></div>      <!-- 区分ボタン（自動） -->
-    <button type="button" id="b-refresh">↻ 更新</button>
+    <button type="button" id="b-refresh">↻ 画面の更新</button>
   <div id="updated"></div>                       <!-- 最終更新（自動・右寄せ） -->
   </div>
   <div id="toolbar">                              <!-- 2段目（カレンダー枠の見出し） -->
@@ -587,7 +601,7 @@ async function loadData(){
   }));
 
   $("updated").textContent =
-   "最終更新：" + (DATA.updated || "-");
+   "データ生成：" + (DATA.updated || "-");
 
   $("legend").innerHTML = (DATA.sites || []).map(s =>
    `<span class="chip">
@@ -893,13 +907,19 @@ function openDayList(dateStr){
 
    item.innerHTML = `
     <div class="day-main">
-     <div class="day-time">
-      ${minToHM(e.sMin)}～${minToHM(e.eMin)}
-     </div>
+      <div class="day-time">
+        ${minToHM(e.sMin)}～${minToHM(e.eMin)}
+      </div>
 
-     <div class="day-company">
-      ${esc(e.company || "-")}
-     </div>
+      <div class="day-company">
+        ${esc(e.company || "-")}
+      </div>
+
+      ${e.no ? `
+        <div class="day-no">
+        No.${esc(e.no)}
+        </div>
+      ` : ""}
     </div>
 
     ${details ? `
@@ -954,7 +974,7 @@ $("b-refresh").addEventListener("click", async () => {
  clearTimeout(refreshTimer);
 
  btn.disabled = true;
- btn.textContent = "↻ 更新中...";
+ btn.textContent = "↻ 確認中...";
 
  try{
 
@@ -974,7 +994,7 @@ $("b-refresh").addEventListener("click", async () => {
 
   refreshTimer = setTimeout(() => {
    btn.disabled = false;
-   btn.textContent = "↻ 更新";
+   btn.textContent = "↻ 画面の更新";
   }, 3000);
 
  }

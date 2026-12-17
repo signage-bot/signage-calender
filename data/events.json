@@ -1,5 +1,5 @@
 {
-  "updated": "2026/12/17 13:08",
+  "updated": "2026/12/17 13:34",
   "slotMin": "08:00:00",
   "slotMax": "17:00:00",
   "sites": [
@@ -514,6 +514,19 @@
       "car": "大型×1台",
       "note": "終日",
       "no": "B-0020",
+      "textColor": "#0065B0",
+      "bgColor": "#EAF3FA"
+    },
+    {
+      "start": "2026-12-18T10:00",
+      "end": "2026-12-18T11:00",
+      "site": "救助塔",
+      "kubun": "搬入出",
+      "company": "小俣組",
+      "material": "流動化ｺﾝｸﾘｰﾄ",
+      "car": "大型×1台",
+      "note": "",
+      "no": "B-0021",
       "textColor": "#0065B0",
       "bgColor": "#EAF3FA"
     }

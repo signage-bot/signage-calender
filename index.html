@@ -91,7 +91,7 @@ html,body{
   gap:8px;
 }
 
-/* ---------- 1段目：週・月／区分（左）・最終更新（右） ---------- */
+/* ---------- 1段目：週・月／区分（左）・データ取得（右） ---------- */
 #top{
   display:flex;
   align-items:center;
@@ -111,12 +111,10 @@ html,body{
 #b-refresh{
  margin-left:auto;
 }
-
 #b-refresh:disabled{
  opacity:.85;
  cursor:default;
 }
-
 #b-refresh{
  margin-left:auto;
  min-width:170px;
@@ -124,7 +122,6 @@ html,body{
 }
 
 /* ---------- 2段目：今日◀年月▶（左）・凡例（中央）＝カレンダー枠の見出し ---------- */
-/* ---------- 2段目：年月・凡例（左寄せ） ---------- */
 #toolbar{
   display:flex;
   align-items:center;
@@ -184,8 +181,17 @@ html,body{
   height:var(--circle-btn);
   padding:0;
   border-radius:50%;
-  color:var(--c-sub);font-size:14px;display:inline-flex;align-items:center;justify-content:center;}
-#range{font-size:var(--range-size);margin:0 4px;}
+  color:var(--c-sub);
+  font-size:14px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+#range{
+  font-size:var(--range-size);
+  margin:0 4px;
+}
+
 /* つながったボタン（区分／週・月） */
 .seg{display:flex;}
 .seg button{border-radius:0 !important;}
@@ -195,57 +201,152 @@ html,body{
 .seg button.on{background:var(--c-accent-soft) !important;color:var(--c-accent);font-weight:bold;}
 
 /* ---------- 表示エリア ---------- */
-#view{flex:1;min-height:0;}
-#week,#month{height:100%;border:1px solid var(--c-line);border-radius:0 0 var(--radius) var(--radius);
-  overflow:hidden;box-sizing:border-box;background:var(--c-base);}
+#view{flex:1;
+min-height:0;
+}
+#week,#month{
+  height:100%;
+  border:1px solid var(--c-line);
+  border-radius:0 0 var(--radius) var(--radius);
+  overflow:hidden;
+  box-sizing:border-box;
+  background:var(--c-base);
+}
 
 /* ============================================================
-   【週表示】横：日付 × 工区 ／ 縦：時刻
+   【週表示】横：日付 × 現場 ／ 縦：時刻
 ============================================================ */
-#week{display:grid;grid-template-rows:auto auto 1fr;}
-.cell-head{display:flex;align-items:center;justify-content:center;text-align:center;padding:4px 2px;
-  border-left:1px solid var(--c-line);border-bottom:1px solid var(--c-line);}
-.cell-date{flex-direction:column;gap:2px;line-height:1.1;}
-.cell-date .wd{font-size:var(--small-size);color:var(--c-sub);}
-.cell-date .dn{
- font-size:var(--date-size);
- width:40px;
- height:40px;
- line-height:38px;
- border-radius:50%;
- border:1px solid var(--c-line);
- box-sizing:border-box;
- cursor:pointer;
- transition:background .15s,border-color .15s;
+#week{display:grid;
+  grid-template-rows:auto auto 1fr;
 }
-.cell-date.today .wd{color:var(--c-accent);}
-.cell-date.today .dn{background:var(--c-accent);color:#fff;}
-.cell-area{font-size:var(--area-size);color:var(--c-sub);}
-.cell-corner{font-size:var(--small-size);color:var(--c-sub);justify-content:flex-start;padding-left:6px;}
-.sat{color:var(--c-sat);} .sun{color:var(--c-sun);}
-.day-start{border-left:1px solid var(--c-line-day) !important;}
+.cell-head{display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:4px 2px;
+  border-left:1px solid var(--c-line);
+  border-bottom:1px solid var(--c-line);
+}
+.cell-date{
+  flex-direction:column;
+  gap:2px;
+  line-height:1.1;
+}
+.cell-date .wd{
+  font-size:var(--small-size);
+  color:var(--c-sub);
+}
+.cell-date .dn{
+  font-size:var(--date-size);
+  width:40px;
+  height:40px;
+  line-height:38px;
+  border-radius:50%;
+  border:1px solid var(--c-line);
+  box-sizing:border-box;
+  cursor:pointer;
+  transition:background .15s,border-color .15s;
+}
+.cell-date.today .wd{
+  color:var(--c-accent);
+}
+.cell-date.today .dn{
+  background:var(--c-accent);
+  color:#fff;
+}
+.cell-area{
+  font-size:var(--area-size);
+  color:var(--c-sub);
+}
+.cell-corner{
+  font-size:var(--small-size);
+  color:var(--c-sub);
+  justify-content:flex-start;
+  padding-left:6px;
+}
+.sat{
+  color:var(--c-sat);
+}
+.sun{
+  color:var(--c-sun);
+}
+.day-start{
+  border-left:1px solid var(--c-line-day) !important;
+}
 
-.col{position:relative;display:flex;flex-direction:column;border-left:1px solid var(--c-line-soft);min-width:0;}
-.slot{flex:1;box-sizing:border-box;}
-.slot.hour-end{border-bottom:1px solid var(--c-line);}
-.slot.lunch{background:var(--c-lunch);}
-.timecol .slot{font-size:var(--small-size);color:var(--c-sub);padding-right:8px;
-  display:flex;align-items:flex-start;justify-content:flex-end;}
+.col{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  border-left:1px solid var(--c-line-soft);
+  min-width:0;
+}
+.slot{flex:1;
+  box-sizing:border-box;
+}
+.slot.hour-end{
+  border-bottom:1px solid var(--c-line);
+}
+.slot.lunch{
+  background:var(--c-lunch);
+}
+.timecol .slot{
+  font-size:var(--small-size);
+  color:var(--c-sub);
+  padding-right:8px;
+  display:flex;
+  align-items:flex-start;
+  justify-content:flex-end;
+}
 
-.ev{position:absolute;box-sizing:border-box;padding:2px 6px;overflow:hidden;cursor:pointer;
-  font-size:var(--event-size);font-weight:bold;line-height:1.25;border-radius:6px;
-  border-left:var(--week-bar) solid;box-shadow:0 0 0 1px var(--c-base);}
-.ev .tm{font-weight:normal;font-size:.85em;}
-.now{position:absolute;left:0;right:0;border-top:2px solid var(--c-now);z-index:5;pointer-events:none;}
-.now.first::before,.now.last::after{content:"";position:absolute;top:-7px;width:12px;height:12px;border-radius:50%;background:var(--c-now);}
+.ev{
+  position:absolute;
+  box-sizing:border-box;
+  padding:2px 6px;
+  overflow:hidden;
+  cursor:pointer;
+  font-size:var(--event-size);
+  font-weight:bold;
+  line-height:1.25;
+  border-radius:6px;
+  border-left:var(--week-bar) solid;
+  box-shadow:0 0 0 1px var(--c-base);
+}
+
+/* タイムライン？ */
+.ev .tm{
+  font-weight:normal;
+  font-size:.85em;
+}
+.now{
+  position:absolute;
+  left:0;
+  right:0;
+  border-top:2px solid var(--c-now);
+  z-index:5;
+  pointer-events:none;
+}
+.now.first::before,.now.last::after{
+  content:"";
+  position:absolute;
+  top:-7px;
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  background:var(--c-now);
+  }
 .now.first::before{left:-6px;}   /* その日の左端の丸 */
 .now.last::after{right:-6px;}    /* その日の右端の丸 */
+
 
 /* ============================================================
    【月表示】横：曜日 ／ 縦：週
 ============================================================ */
-#month{display:grid;}
-.m-head{text-align:center;
+#month{
+  display:grid;
+}
+.m-head{
+  text-align:center;
   font-size:var(--small-size);
   color:var(--c-sub);
   padding:6px 0 2px;
@@ -254,7 +355,8 @@ html,body{
 .m-head:first-child{
   border-left:none;
 }
-.m-day{border-left:1px solid var(--c-line);
+.m-day{
+  border-left:1px solid var(--c-line);
   border-top:1px solid var(--c-line);
   padding:2px 4px 4px;
   overflow:hidden;
@@ -264,25 +366,26 @@ html,body{
   gap:2px;
 }
 .m-num{
- align-self:center;
- font-size:14px;
- width:30px;
- height:30px;
- line-height:28px;
- text-align:center;
- border-radius:50%;
- border:1px solid var(--c-line);
- box-sizing:border-box;
- margin-bottom:2px;
- cursor:pointer;
- transition:background .15s,border-color .15s;
+  align-self:center;
+  font-size:14px;
+  width:30px;
+  height:30px;
+  line-height:28px;
+  text-align:center;
+  border-radius:50%;
+  border:1px solid var(--c-line);
+  box-sizing:border-box;
+  margin-bottom:2px;
+  cursor:pointer;
+  transition:background .15s,border-color .15s;
 }
 .m-day.other .m-num{
   color:var(--c-faint);
 }
 .m-day.sat .m-num{
   color:var(--c-sat);
-} .m-day.sun .m-num{
+}
+.m-day.sun .m-num{
   color:var(--c-sun);
 }
 .m-day.today .m-num{
@@ -300,23 +403,51 @@ html,body{
   text-overflow:ellipsis;
   cursor:pointer;
 }
-.m-ev:hover{filter:brightness(.95);
+.m-ev:hover{
+  filter:brightness(.95);
 }
-.m-more{font-size:var(--small-size);
+.m-more{
+  font-size:var(--small-size);
   padding-left:6px;
   cursor:pointer;
 }
 
+/* ---------- 日付ボタンの共通デザイン ---------- */
+.cell-date .dn,
+.m-num{
+ user-select:none;
+}
+.cell-date .dn:hover,
+.m-num:hover{
+ background:var(--c-accent-soft);
+ border-color:var(--c-accent);
+ color:var(--c-accent);
+}
+/* 今日の青丸 */
+.cell-date.today .dn,
+.m-day.today .m-num{
+ background:var(--c-accent);
+ border-color:var(--c-accent);
+ color:#fff;
+}
+.cell-date.today .dn:hover,
+.m-day.today .m-num:hover{
+ background:#1557b0;
+ color:#fff;
+}
+
 /* ============================================================
-   【詳細ポップアップ】
+   【日別一覧ポップアップ】
 ============================================================ */
-#modal{display:none;position:fixed;
+#modal{
+  display:none;position:fixed;
   inset:0;background:rgba(0,0,0,.45);
   align-items:center;
   justify-content:center;
   z-index:999;
 }
-#modal .box{background:var(--c-base);
+#modal .box{
+  background:var(--c-base);
   border-radius:12px;
   padding:var(--modal-pad);
   width:min(var(--modal-w),90vw);
@@ -324,11 +455,16 @@ html,body{
   font-size:var(--modal-size);
   line-height:1.8;
   border-top:10px solid var(--c-line-day);
+  max-height:85vh;
+  display:flex;
+  flex-direction:column;
 }
-#modal h2{margin:0 0 8px;
+#modal h2{
+  margin:0 0 8px;
   font-size:calc(var(--modal-size) + 4px);
 }
-#modal button{margin-top:12px;
+#modal button{
+  margin-top:12px;
   font-family:inherit;
   font-size:var(--modal-size);
   padding:8px 30px;
@@ -338,46 +474,33 @@ html,body{
   background:var(--c-base);
   color:var(--c-text);
 }
-#modal button:hover{background:var(--c-hover);
+#modal button:hover{
+  background:var(--c-hover);
 }
 
-/* ---------- 日付ボタンの共通デザイン ---------- */
-.cell-date .dn,
-.m-num{
- user-select:none;
-}
-
-.cell-date .dn:hover,
-.m-num:hover{
- background:var(--c-accent-soft);
- border-color:var(--c-accent);
- color:var(--c-accent);
-}
-
-/* 今日の青丸は維持 */
-.cell-date.today .dn,
-.m-day.today .m-num{
- background:var(--c-accent);
- border-color:var(--c-accent);
- color:#fff;
-}
-
-.cell-date.today .dn:hover,
-.m-day.today .m-num:hover{
- background:#1557b0;
- color:#fff;
-}
 
 /* ---------- 日別一覧 ---------- */
-#modal .box{
- max-height:85vh;
- display:flex;
- flex-direction:column;
-}
 
 #m-body{
- overflow-y:auto;
+ overflow-y:scroll;      /* スクロールバーを常に表示 */
  min-height:0;
+ padding-right:8px;      /* カードとスクロールバーの間のすき間 */
+}
+
+/* ---------- 日別一覧のスクロールバー ---------- */
+#m-body::-webkit-scrollbar{
+ width:10px;             /* スクロールバーの太さ */
+}
+#m-body::-webkit-scrollbar-track{
+ background:var(--c-hover);   /* 溝の色 */
+ border-radius:5px;
+}
+#m-body::-webkit-scrollbar-thumb{
+ background:#bdc1c6;          /* つまみの色 */
+ border-radius:5px;
+}
+#m-body::-webkit-scrollbar-thumb:hover{
+ background:#9aa0a6;
 }
 
 /* ---------- 日別一覧：カードデザイン ---------- */
@@ -397,20 +520,17 @@ html,body{
  line-height:1.5;
  box-shadow:0 1px 3px rgba(0,0,0,.04);
 }
-
 .day-main{
  display:flex;
  align-items:center;
  gap:16px;
 }
-
 .day-time{
  flex-shrink:0;
  font-size:16px;
  font-weight:600;
  color:var(--site-color);
 }
-
 .day-company{
  font-size:17px;
  font-weight:600;
@@ -440,13 +560,11 @@ html,body{
  font-size:14px;
  color:var(--c-text);
 }
-
 .day-note{
  margin-top:6px;
  font-size:14px;
  color:var(--c-sub);
 }
-
 .day-empty{
  padding:20px;
  text-align:center;
@@ -456,6 +574,8 @@ html,body{
 </head>
 
 <body>
+
+
 <!-- ============================================================
   【HTML：画面の骨組み】上から：タイトル行 → ボタン行 → 表示エリア
 ============================================================ -->
